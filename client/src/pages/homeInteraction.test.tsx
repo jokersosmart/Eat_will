@@ -3,6 +3,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const viewContext = vi.hoisted(() => ({ mode: "model_context" as "model_context" | "fallback_context" }));
+
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => ({ user: null, loading: false, error: null, isAuthenticated: false, logout: vi.fn() }),
 }));
@@ -23,6 +25,7 @@ vi.mock("@/lib/trpc", () => {
     riskWatch: ["不要將推測當成事實。"],
     postDinnerSummary: "記錄待確認的下一步。",
     reflectionPrompts: ["哪些資訊仍需驗證？"],
+    sourceContext: "model_context" as const,
     sourceTitles: ["既有課程條目", "探索時使用一問一反映一確認"],
     sourceReferences: [
       { title: "既有課程條目", sourceName: null, sourceUrl: null, sourceScope: null },
@@ -35,6 +38,7 @@ vi.mock("@/lib/trpc", () => {
     clarificationQuestions: [{ question: "你希望這一局結束時，留下哪一個可被確認的下一步？", reason: "可收束成行動檢查點。", field: "objective" as const }],
     attentionPoints: ["避免過早推進。"],
     nextStep: "先回答第一題。",
+    sourceContext: "model_context" as const,
     sourceTitles: ["既有課程條目", "探索時使用一問一反映一確認"],
     sourceReferences: [],
   };
@@ -53,8 +57,8 @@ vi.mock("@/lib/trpc", () => {
         savePreferences: { useMutation: mutationResult },
       },
       advice: {
-        generate: { useMutation: () => ({ data: adviceResult, isPending: false, mutate: vi.fn() }) },
-        assessScenario: { useMutation: () => ({ data: scenarioResult, isPending: false, mutate: vi.fn() }) },
+        generate: { useMutation: () => ({ data: { ...adviceResult, sourceContext: viewContext.mode }, isPending: false, mutate: vi.fn() }) },
+        assessScenario: { useMutation: () => ({ data: { ...scenarioResult, sourceContext: viewContext.mode }, isPending: false, mutate: vi.fn() }) },
       },
     },
   };
@@ -66,6 +70,7 @@ describe("模擬飯局範例按鈕", () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
+    viewContext.mode = "model_context";
     window.history.replaceState({}, "", "/");
   });
 
@@ -104,10 +109,22 @@ describe("模擬飯局範例按鈕", () => {
 
     const sourceLink = screen.getByRole("link", { name: /Center for Creative Leadership/ });
     expect(sourceLink.getAttribute("href")).toBe("https://www.ccl.org/articles/leading-effectively-articles/coaching-others-use-active-listening-skills/");
-    expect(screen.getByText("本次研究補充來源")).not.toBeNull();
+    expect(screen.getByText("提供的補充研究來源（非逐項查證）")).not.toBeNull();
     expect(screen.getByText("使用邊界：不可把推測當成事實。")).not.toBeNull();
-    expect(screen.getAllByText(/依據條目：既有課程條目、探索時使用一問一反映一確認/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/提供的知識條目（非逐項查證）：既有課程條目、探索時使用一問一反映一確認/).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: /既有課程條目/ })).toBeNull();
+    expect(screen.getByText("理由（非逐項查證）：先確認理解。")).not.toBeNull();
+    expect(screen.getByText("智慧建議提供知識庫脈絡；模型內容仍需查證。")).not.toBeNull();
+  });
+
+  it("備援回覆明確標示採用條目，而非宣稱逐項查證", () => {
+    viewContext.mode = "fallback_context";
+    render(<Home />);
+    expect(screen.getByText("備援採用的補充研究來源（非逐項查證）")).not.toBeNull();
+    expect(screen.getAllByText(/備援採用的知識條目（非逐項查證）/)).toHaveLength(1);
+    expect(screen.getAllByText(/備援提及的知識條目（非逐項查證）/)).toHaveLength(1);
+    expect(screen.getByText("備援理由：先確認理解。")).not.toBeNull();
+    expect(screen.queryByText(/提供的知識條目（非逐項查證）/)).toBeNull();
   });
 
   it("可由 view 查詢參數直接開啟知識庫，方便分享與驗證研究來源", () => {
