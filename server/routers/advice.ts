@@ -48,7 +48,7 @@ const scenarioSchema = z.object({
 });
 
 function buildSourcePacket(entries: Awaited<ReturnType<typeof listKnowledgeEntries>>, roles: Awaited<ReturnType<typeof listRoles>>, stageDetail: Awaited<ReturnType<typeof getConversationStage>>) {
-  const strategySources = entries.slice(0, 6).map((entry) => {
+  const strategySources = entries.map((entry) => {
     const attribution = entry.sourceName ? `來源：${entry.sourceName}` : "來源：平台課程知識庫";
     const boundary = entry.sourceScope ? `使用邊界：${entry.sourceScope}` : "";
     return `【${entry.section}｜${entry.title}】${entry.content}\n${attribution}${boundary ? `\n${boundary}` : ""}`;
@@ -61,7 +61,7 @@ function buildSourcePacket(entries: Awaited<ReturnType<typeof listKnowledgeEntri
 }
 
 function buildSourceReferences(entries: Awaited<ReturnType<typeof listKnowledgeEntries>>) {
-  return entries.slice(0, 10).map((entry) => ({
+  return entries.map((entry) => ({
     title: entry.title,
     sourceName: entry.sourceName,
     sourceUrl: entry.sourceUrl,
@@ -210,7 +210,8 @@ export const adviceRouter = router({
 
     const scenarioEntries = selectAdviceEntries(entries);
     const sources = buildSourcePacket(scenarioEntries, roles, stageDetail);
-    const fallback = createScenarioFallback(input, scenarioEntries, stageDetail);
+    const fallbackEntries = scenarioEntries.slice(0, 1);
+    const fallback = createScenarioFallback(input, fallbackEntries, stageDetail);
     try {
       const raw = await withTimeout((async () => {
         const catalog = await listLLMModels();
@@ -260,6 +261,8 @@ export const adviceRouter = router({
       const parsed = parseScenarioResponse(raw);
       return {
         ...parsed,
+        // These entries were supplied as context, not validated as claim-level citations.
+        sourceContext: "model_context" as const,
         sourceTitles: scenarioEntries.map((entry) => entry.title),
         sourceReferences: buildSourceReferences(scenarioEntries),
         sourceStage: { stage: stageDetail.stage, layer: stageDetail.layer, coreFocus: stageDetail.coreFocus },
@@ -270,8 +273,10 @@ export const adviceRouter = router({
       });
       return {
         ...fallback,
-        sourceTitles: scenarioEntries.map((entry) => entry.title),
-        sourceReferences: buildSourceReferences(scenarioEntries),
+        // Only entries actually read by the deterministic fallback are listed.
+        sourceContext: "fallback_context" as const,
+        sourceTitles: fallbackEntries.map((entry) => entry.title),
+        sourceReferences: buildSourceReferences(fallbackEntries),
         sourceStage: { stage: stageDetail.stage, layer: stageDetail.layer, coreFocus: stageDetail.coreFocus },
       };
     }
@@ -288,7 +293,8 @@ export const adviceRouter = router({
 
     const adviceEntries = selectAdviceEntries(entries);
     const sources = buildSourcePacket(adviceEntries, roles, stageDetail);
-    const fallback = createKnowledgeFallback(input, adviceEntries, roles, stageDetail);
+    const fallbackEntries = adviceEntries.slice(0, 4);
+    const fallback = createKnowledgeFallback(input, fallbackEntries, roles, stageDetail);
     try {
       const raw = await withTimeout((async () => {
         const catalog = await listLLMModels();
@@ -339,6 +345,8 @@ export const adviceRouter = router({
       const parsed = parseAdviceResponse(raw);
       return {
         ...parsed,
+        // These entries were supplied as context, not validated as claim-level citations.
+        sourceContext: "model_context" as const,
         sourceTitles: adviceEntries.map((entry) => entry.title),
         sourceReferences: buildSourceReferences(adviceEntries),
         sourceStage: { stage: stageDetail.stage, layer: stageDetail.layer, coreFocus: stageDetail.coreFocus },
@@ -349,8 +357,10 @@ export const adviceRouter = router({
       });
       return {
         ...fallback,
-        sourceTitles: adviceEntries.map((entry) => entry.title),
-        sourceReferences: buildSourceReferences(adviceEntries),
+        // Only entries actually read by the deterministic fallback are listed.
+        sourceContext: "fallback_context" as const,
+        sourceTitles: fallbackEntries.map((entry) => entry.title),
+        sourceReferences: buildSourceReferences(fallbackEntries),
         sourceStage: { stage: stageDetail.stage, layer: stageDetail.layer, coreFocus: stageDetail.coreFocus },
       };
     }
