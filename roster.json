@@ -1,0 +1,120 @@
+{
+  "agents": [
+    {
+      "exhausted_until": null,
+      "id": "codex",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "codex"
+    },
+    {
+      "exhausted_until": null,
+      "id": "claude-code",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "claude-code"
+    },
+    {
+      "exhausted_until": null,
+      "id": "cursor",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "cursor"
+    },
+    {
+      "exhausted_until": null,
+      "id": "antigravity",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "antigravity"
+    },
+    {
+      "exhausted_until": null,
+      "id": "gemini",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "gemini"
+    },
+    {
+      "exhausted_until": null,
+      "id": "grok",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "grok"
+    },
+    {
+      "exhausted_until": null,
+      "id": "muse",
+      "roles": [
+        "plan",
+        "code",
+        "review"
+      ],
+      "stats": {
+        "closed": 0,
+        "points": 0,
+        "rejections": 0
+      },
+      "status": "available",
+      "tool": "muse"
+    }
+  ],
+  "humans": [
+    "joker"
+  ],
+  "schema_version": "agentq-roster-v1"
+}
