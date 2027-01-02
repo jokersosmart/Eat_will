@@ -1,0 +1,14 @@
+---
+description: Light one-line thinking check per turn; full record only for decisions or high-stakes changes
+alwaysApply: true
+---
+
+# Joker 每輪思考與決策紀錄
+
+權威：`.specify/memory/constitution.md`、`AGENTS.md`、
+`docs/project-management/thinking-decision-protocol.md`。
+
+1. 開始先快速確認真正問題、目標、限制與證據。
+2. 預設輕量：每個 Turn 在回覆中留一行思考習慣檢查，例如「思考檢查：#19 證據基礎，已核對 README 與測試結果。」不需要另寫報告或附連結。
+3. 只有做決策、進行不可逆或高風險的變更時，才在 `docs/reports/YYYY-MM-DD-<topic>-session.md` 寫完整紀錄，並在回覆提供連結。
+4. 只交付可查核的判斷摘要，不揭露隱藏的逐字推理；未驗證不能標通過。

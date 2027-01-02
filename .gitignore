@@ -112,3 +112,10 @@ temp/
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
 .project-config.json
+# Python
+__pycache__/
+*.pyc
+.venv/
+# 本機私密設定
+.claude/settings.local.json
+# starter 衝突副本不自動忽略，請人工處理

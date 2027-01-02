@@ -1,0 +1,1596 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工單看板 · AgentQ</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#152c28; --muted:#526760; --accent:#0d6755; --accent-strong:#105344;
+  --line:#dce6dd; --paper:#fffefa; --surface:#f4f6ef; --tint:#e4f2e9;
+  --amber:#785414; --amber-bg:#fff2da; --shadow:0 15px 42px rgba(22,54,39,.07);
+  font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);line-height:1.55}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+button{color:inherit}
+a{color:var(--accent-strong);text-underline-offset:.16em}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #278e76;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1260px,calc(100% - 64px));margin-inline:auto}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top-inner{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:10px}
+.project{display:flex;align-items:center;gap:12px;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.mark{width:34px;height:34px; flex:0 0 auto;display:grid;place-items:center;border-radius:9px;background:var(--accent-strong);color:white}
+.mark svg{width:20px;height:20px}
+.app-label{flex:0 0 auto;font-size:.8rem;color:var(--accent-strong);font-weight:700;letter-spacing:.04em}
+main{padding:42px 0 54px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:25px;margin-bottom:25px}
+h1{margin:0;font-size:clamp(2.15rem,5vw,3.65rem);line-height:1.12;letter-spacing:-.055em;font-weight:750}
+.snapshot{min-width:min(100%,230px);max-width:460px;padding:11px 14px;border:1px solid var(--line);background:#ffffff86;border-radius:11px;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.snapshot strong{display:block;margin-bottom:3px;font-size:.84rem;color:var(--ink)}
+.snapshot-meta{display:block}
+.snapshot-notice{display:block;margin-top:3px}
+.banners{display:grid;gap:8px;margin-bottom:16px}
+.banners:empty{display:none}
+.live-status,.card-progress{margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow-wrap:anywhere}
+.live-status[data-level="stale"]{border-color:#ead5a8;background:var(--amber-bg)}
+.live-status p{margin:3px 0;color:var(--muted);font-size:.83rem}
+.live-status strong{font-size:.91rem}
+.card-progress h2{margin:0 0 8px;font-size:1rem}
+.card-progress dl{padding:4px 0}
+.card-progress article + article{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.banner{margin:0;padding:10px 14px;border:1px solid #ead5a8;border-radius:9px;background:var(--amber-bg);color:#644711;font-size:.86rem;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:25px}
+.metric{display:flex;align-items:flex-start;flex-direction:column;gap:5px;min-height:100px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:13px 16px;transition:border-color .16s,background .16s}
+.metric:hover,.metric[aria-pressed=true]{border-color:#81af9d;background:#edf8f0}
+.metric-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.84rem;font-weight:650}
+.metric-value{font-variant-numeric:tabular-nums;font-size:2rem;font-weight:730;letter-spacing:-.05em;line-height:1.2}
+.dot{width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:#909e94}
+.dot.open {background:#1b755d}.dot.in_progress{background:#39699c}.dot.in_review{background:#967025}.dot.done{background:#66855d}.dot.unlinked{background:#8b6190}
+.panel{border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
+.views{display:flex;gap:4px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid var(--line)}
+.view{border:1px solid transparent;background:none;border-radius:8px;padding:6px 12px;color:var(--muted);font-size:.87rem;font-weight:650}
+.view:hover{background:var(--surface)}
+.view[aria-pressed=true]{background:var(--tint);border-color:#d2e8da;color:var(--accent-strong)}
+.tree-link{margin-left:auto;align-self:center;padding:4px 6px;font-size:.79rem;white-space:nowrap}
+.branch-note{margin:0;padding:0 17px 10px;color:var(--muted);font-size:.79rem}
+table[data-view=branches] th:nth-child(1){width:34%}
+table[data-view=branches] th:nth-child(2){width:18%}
+table[data-view=branches] th:nth-child(3){width:23%}
+table[data-view=branches] th:nth-child(4){width:25%}
+.badge.current-ref{background:var(--tint);color:var(--accent-strong)}
+.clear-empty{border:1px solid var(--line);border-radius:8px;background:white;display:block;margin:-10px auto 18px;padding:4px 10px;font-size:.82rem}
+@media(max-width:530px){.tree-link{margin-left:0}.branch-note{padding-inline:10px}}
+.filters{display:flex;align-items:center;gap:11px;padding:14px 17px}
+.search-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex:1;max-width:460px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:white}
+.search-wrap:focus-within{outline:2px solid #278e76;outline-offset:1px}
+.search-wrap svg{width:16px;height:16px;flex:0 0 auto;color:var(--muted)}
+.search-wrap input{width:100%;padding:8px 0;border:0;background:transparent;outline:none;color:var(--ink);font-size:.88rem}
+.search-wrap input:focus-visible{outline:none}
+select{max-width:50%;background:white;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:.87rem}
+.result-count{margin:0 0 0 auto;color:var(--muted);white-space:nowrap;font-size:.81rem}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;text-align:left;table-layout:fixed}
+th{background:#f1f5ee;color:var(--muted);font-size:.78rem;font-weight:700;white-space:nowrap}
+th,td{padding:11px 13px;vertical-align:top}
+th:first-child,td:first-child{padding-left:18px}
+th:last-child,td:last-child{padding-right:18px}
+th:nth-child(1){width:48%}th:nth-child(2){width:18%}th:nth-child(3){width:21%}th:nth-child(4){width:13%}
+td{border-top:1px solid #e8eee7;overflow-wrap:anywhere}
+tbody tr:first-child td{border-top:none}
+tbody tr:hover{background:#fbfcf7}
+.row-title{display:block;color:var(--ink);text-decoration:none;font-weight:680;max-width:100%;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere}
+.row-title:hover{text-decoration:underline}
+.row-meta,.sub{display:block;color:var(--muted);font-size:.76rem;margin-top:3px;overflow-wrap:anywhere}
+.row-meta{font-variant-numeric:tabular-nums}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;max-width:100%;padding:2px 8px;border-radius:100px;font-size:.73rem;font-weight:700;white-space:normal;background:#e9eee8;color:#40594e}
+.badge.open,.badge.done{background:#e2f1e3;color:#1e5d42}
+.badge.in_progress{background:#e9f1fc;color:#325a89}
+.badge.in_review,.badge.duplicate{background:var(--amber-bg);color:#704b14}
+.badge.unlinked{background:#f2e9f5;color:#64376a}
+.badge.cancelled,.badge.archived{background:#eeeae8;color:#675854}
+.empty{margin:22px 18px;padding:18px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);text-align:center}
+dialog{border:1px solid var(--line);padding:0;width:min(650px,calc(100% - 24px));max-height:calc(100dvh - 32px);border-radius:15px;background:var(--paper);color:var(--ink);box-shadow:0 25px 90px #152a2866}
+dialog::backdrop{background:#142b296b}
+.detail-header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:17px 21px;background:var(--paper);border-bottom:1px solid var(--line)}
+.detail-header h2{margin:2px 0 0;font-size:1.3rem;line-height:1.35;overflow-wrap:anywhere}
+.detail-close{border:1px solid var(--accent);border-radius:8px;padding:6px 12px;background:var(--tint);color:var(--accent);font-weight:700;white-space:nowrap;min-height:38px}
+.detail-close:hover{background:var(--accent);color:var(--card)}
+.detail-close:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.detail-header>form{flex:none}
+.session-settings{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:13px;margin:8px 0}
+.session-settings dt{color:var(--muted)}
+.session-settings dd{font-weight:650;overflow-wrap:anywhere;margin:0;color:var(--fg)}
+.detail-body{padding:12px 21px 24px;overflow-wrap:anywhere}
+.detail-fields{display:grid;grid-template-columns:95px minmax(0,1fr);gap:7px 10px;margin:0;padding:9px 0}
+.detail-fields dt{font-size:.83rem;color:var(--muted);font-weight:660}
+.detail-fields dd{margin:0;font-size:.86rem}
+.detail-body h3{margin:18px 0 6px;font-size:.95rem}
+.detail-body ul{margin:0;padding-left:19px;font-size:.85rem}
+.timeline{list-style:none;padding-left:0!important}
+.timeline li{padding:7px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.no-script{padding:13px 18px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:850px){
+  .wrap{width:calc(100% - 32px)}
+  main{padding-top:28px}
+  .metrics{gap:7px}
+  .metric{padding:12px 11px;min-height:83px}
+  .metric-label{gap:5px;font-size:.75rem}
+  .hero{gap:14px}
+  table{min-width:635px}
+}
+@media(max-width:530px){
+  .hero{display:block;margin-bottom:16px}
+  .snapshot{margin-top:15px}
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+  .metric{min-height:71px}
+  .metric-value{font-size:1.6rem}
+  .views{padding:9px 10px;gap:3px}
+  .view{padding-inline:8px;font-size:.8rem}
+  .filters{flex-wrap:wrap;padding:10px}
+  .search-wrap{flex-basis:100%;max-width:none}
+  select{max-width:75%}
+  .detail-header,.detail-body{padding-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#audit{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));margin:0}
+.audit-panel{padding:14px 16px;background:#fcf7ed;border:1px solid #eadcc4;border-radius:14px;margin:0 0 22px}
+.audit-panel h2{font-size:16px;margin:0}.audit-panel p{font-size:13px;line-height:1.6;color:#665638;margin:6px 0 12px}
+#audit .metric{padding:10px 12px}#audit .metric-value{font-size:22px}#audit .dot{background:#af6b22}
+.metric-label{white-space:normal;overflow-wrap:anywhere}.audit-note{color:#85500c;font-size:13px;display:block;margin-top:5px}
+.draft-plan{padding:14px;margin:12px 0;background:#f1f6fb;color:#163553;border:1px solid #c7dcec;border-radius:12px;font-size:14px}
+.draft-plan h3{margin:0 0 8px}.draft-plan p{margin:8px 0;white-space:pre-wrap;line-height:1.6}
+.draft-plan code,.draft-plan textarea{display:block;white-space:pre-wrap;overflow-wrap:anywhere;width:100%;box-sizing:border-box;padding:9px;background:white;color:#213955;border-radius:6px}
+.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0}
+.draft-plan button{background:white;color:#135963;border:1px solid #4c928e;border-radius:8px;padding:10px;cursor:pointer;text-align:left}
+.draft-plan button[aria-pressed=true],.draft-plan button:hover:enabled{color:white;background:#075e62}
+.draft-plan button:disabled{opacity:.65;cursor:default}.draft-plan small{display:block;margin-top:4px}
+.requirement{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.5;margin:.32rem 0;overflow-wrap:anywhere}
+.draft-plan p,.draft-plan code{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style>
+:root,body:not(.mini){
+color-scheme:dark;--bg:#10151e;--card:#171e2b;--fg:#edf3ff;--muted:#a4b2c9;--edge:#303a4b;--accent:#72ebc4;--tint:#1b393b;--hi:#ffbd85;
+--ink:var(--fg);--surface:var(--bg);--line:var(--edge);--paper:var(--card);--accent-strong:var(--accent);--amber:var(--hi);--amber-bg:#412f25;--shadow:0 10px 32px #0002
+}
+html[data-skin="light"],html[data-skin="light"] body:not(.mini){
+color-scheme:light;--bg:#f1f3f9;--card:#fff;--fg:#192348;--muted:#586686;--edge:#d9dfed;--accent:#5043d5;--tint:#efedff;--hi:#b24670;--amber-bg:#ffedf4}
+body:not(.mini){background:var(--bg);color:var(--fg);font-family:"Segoe UI","Microsoft JhengHei",sans-serif}
+body .board-path{background:var(--card);color:var(--fg);border-bottom:1px solid var(--edge);box-shadow:0 4px 18px #0001}
+body .board-path .bp-links,body .board-path button,body .board-path a{background:var(--card);color:var(--fg)}
+body .board-path button,body .board-path [aria-current],body .board-path button:hover,body .board-path a:hover{background:var(--tint);color:var(--accent)}
+body .board-path button{border:1px solid var(--edge);font-size:13px}
+body .board-path .bp-links{border:1px solid var(--edge)}
+@media(max-width:580px){body .board-path{padding:5px;gap:3px}body .board-path button{font-size:12px;padding-inline:5px}body .board-path>a{font-size:12px;padding-inline:2px}}
+</style>
+<script>
+(()=>{
+ const root=document.documentElement;
+ let theme='dark';
+ try{theme=localStorage.getItem('agentq.theme')==='light'?'light':'dark'}catch{}
+ function apply(){
+   root.dataset.skin=theme;
+   document.querySelectorAll('[data-theme-button]').forEach(b=>{b.textContent=theme==='light'?'☾ 深色':'☀ 亮色';b.title=theme==='light'?'並排比較風格':'關聯探索風格'});
+ }
+ apply();
+ document.addEventListener('DOMContentLoaded',()=>{
+   document.querySelectorAll('.board-path').forEach(path=>{
+     const btn=document.createElement('button');btn.type='button';btn.dataset.themeButton='';
+     path.insertBefore(btn,path.querySelector('[aria-expanded]'));
+     btn.onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('agentq.theme',theme)}catch{}apply()};
+   });apply();
+ });
+ window.addEventListener('storage',e=>{if(e.key==='agentq.theme'){theme=e.newValue==='light'?'light':'dark';apply()}});
+})();
+</script><style>
+.wrap{width:min(1450px,94%)}
+.app-label,body .banner,body .audit-panel,body .snapshot,body .draft-plan,body .draft-plan button,body .draft-plan code,body .badge,body dialog,body .detail-header,body th,body input,body select,body .live-status,body .metric,body .view{background:var(--card);border-color:var(--line);color:var(--fg)}
+body .draft-plan code,body .badge,body th,body tbody tr:hover,body .metric:hover,body .metric[aria-pressed=true],body .view[aria-pressed=true],body .draft-plan button:hover:enabled,body .draft-plan button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+body .audit-note,body .badge.in_review,body .badge.duplicate{color:var(--hi)}
+body .draft-plan .confirm-assign{background:var(--accent);color:var(--bg);font-weight:700}
+body .draft-plan button:disabled{opacity:.65}
+body .draft-plan{background:var(--bg)}body .draft-plan h3{color:var(--accent)}
+body .agent-title,.agent-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.agent-title h2{font-size:18px;margin:0}
+.agent-title small,.agent-item small,.agent-caption{color:var(--muted);font-size:12px}
+.agent-caption{margin:8px 0 18px}
+#agent-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.agent-item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px;overflow-wrap:anywhere}
+.agent-item p,.agent-task{font-size:13px;color:var(--muted);margin:12px 0}
+.agent-pulse{color:var(--muted);font-size:12px;display:inline-flex;gap:8px;align-items:center}
+.agent-pulse:before{content:"";border-radius:50%;width:7px;height:7px;background:currentColor}
+.agent-pulse.on{color:var(--accent)}
+.agent-pulse.on:before{animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 currentColor}70%,100%{box-shadow:0 0 0 6px transparent}}
+@media(prefers-reduced-motion:reduce){.agent-pulse.on:before{animation:none}}
+.agent-counts{display:flex;gap:6px;flex-wrap:wrap}
+.agent-counts button,.agent-task{background:var(--tint);color:var(--accent);border:0;border-radius:7px;padding:6px 9px;font-size:12px;cursor:pointer}
+.agent-counts button:disabled{background:var(--bg);color:var(--muted);cursor:default}
+.agent-counts button:hover:enabled,.agent-task:hover{outline:1px solid var(--accent)}
+#dispatch-receipt{padding:12px 16px;background:var(--tint);border-radius:10px;color:var(--accent);margin-bottom:12px}
+@media(max-width:1040px){#agent-list{grid-template-columns:1fr 1fr}}
+@media(max-width:545px){#agent-list{grid-template-columns:1fr}.agent-item{padding:12px}}
+</style><style>
+.agent-item{min-width:0;display:flex;flex-direction:column;gap:9px}
+.agent-item details{color:var(--muted);font-size:12px}
+.agent-item summary{cursor:pointer;padding:5px 0}
+.agent-item .agent-counts{margin-top:auto}
+.session-row{border:1px solid var(--edge);border-radius:9px;padding:11px;background:var(--bg);font-size:13px;color:var(--fg);line-height:1.65}
+.session-row.pulse-live{border-color:var(--accent);background:var(--tint)}
+.pulse-live strong{color:var(--accent)}
+.session-head{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:4px}
+.session-row small{display:block;font-size:11px;overflow-wrap:anywhere}
+.session-row .agent-task{display:block;text-align:left;padding:4px 0;margin:2px 0}
+.session-row progress{width:100%;height:7px;accent-color:var(--accent)}
+.agent-item details .session-row{margin:6px 0}
+</style><style>
+.pulse-meter{margin-top:9px;border-top:1px solid var(--edge);padding-top:7px}
+.pulse-meter .session-head{margin-bottom:1px}
+.pulse-meter strong{color:var(--accent)}
+.current-task{font-size:12px;font-weight:600;line-height:1.5;margin:8px 0}
+.session-row progress{display:block;height:7px;margin:4px 0 5px;border:0;border-radius:6px;overflow:hidden}
+.session-row progress[value]::-webkit-progress-bar{background:var(--edge);border-radius:6px}
+.session-row progress[value]::-webkit-progress-value{background:var(--accent);border-radius:6px}
+.session-row progress:not([value]){opacity:.7}
+#agent-stamp{color:var(--accent)}
+</style><style>#review-run progress{display:block;width:100%;height:10px;accent-color:var(--accent)}#review-run .agent-task{font-size:14px;margin:0}#review-run details div{padding:4px 0;overflow-wrap:anywhere}</style><style>
+.capacity{font-size:12px;line-height:1.6;padding:10px 0;margin-top:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cap-line{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cap-line span,.quota-title{color:var(--muted)}
+.cap-line .ready{color:var(--accent)}
+.cap-line .stop{color:var(--ink);background:var(--tint);padding:1px 6px;border-radius:6px}
+.quota-title{margin-top:8px}
+.quota-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}
+.quota-head .quota-title{margin-top:0}
+.quota-refresh{background:var(--tint);color:var(--accent);border:1px solid var(--edge);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;line-height:1.4}
+.quota-refresh:hover:enabled{outline:1px solid var(--accent)}
+.quota-refresh:disabled{opacity:.6;cursor:default}
+.capacity progress{width:100%;height:8px;accent-color:var(--accent);display:block;margin:4px 0 7px}
+.capacity .low{accent-color:#dc862c}
+#capacity-note{color:var(--accent);font-size:14px;font-weight:700;margin:10px 0 3px}
+[data-capacity-id]{display:block;white-space:normal}
+</style></head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="project">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span>
+      <span id="project">Project2MD</span>
+    </div>
+    <span class="app-label">AgentQ · 本機指揮台</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <h1>工單看板</h1>
+    <div class="snapshot" aria-label="快照來源">
+      <strong>本機資料快照</strong>
+      <span id="snapshot-version" class="snapshot-meta">讀取資料中</span>
+      <span id="snapshot-time" class="snapshot-meta"></span>
+      <span id="snapshot-notice" class="snapshot-notice"></span>
+    </div>
+  </div>
+  <section class="live-status" id="live-status" aria-label="即時更新狀態" hidden>
+    <strong id="live-heading" role="status"></strong>
+    <p id="live-governance"></p>
+    <p id="live-branches"></p>
+    <p id="live-message" hidden></p>
+  </section>
+  <div class="banners" id="banners"></div>
+  <section aria-label="Agent 即時狀態">
+    <div class="agent-title"><h2>Agent 動態</h2><small id="agent-stamp">正在取得本機狀態</small></div>
+    <div id="capacity-note" role="status"></div><small>依本專案活動判斷 · 額度為用量視窗快照，不含工作區點數，15 分鐘後失效 · 剩餘 ≤ 10% 標為偏低</small><div id="agent-list"></div><article class="agent-item" id="review-run" hidden style="margin:12px 0;overflow-wrap:anywhere"></article>
+    <p class="agent-caption">本機每約 3–5 秒彙整本專案 Session 並推送。活動訊號超過 2 分鐘會標示逾時。主題取自標題關鍵字，工單依 AgentQ 認領紀錄核對。Task 自報不會勾選結案。無總數時動態條僅代表活動。</p>
+    <div id="dispatch-receipt" role="status" hidden></div>
+  </section>
+  <section class="card-progress" id="card-progress" aria-labelledby="card-progress-title" hidden>
+    <h2 id="card-progress-title">工單進度</h2>
+    <div id="card-progress-content"></div>
+  </section>
+  <div class="metrics" id="metrics" aria-label="工單統計"></div>
+  <section class="audit-panel"><h2>資料核對</h2>
+  <p>待開工只計主工作區未勾選、未建卡的規格項目。工作包關聯不代表每一項都已認領。其餘進度按卡片計。草稿與已取消卡片可在 AgentQ 卡片查看，已取消卡片保留歷史關聯。</p>
+  <div class="metrics" id="audit"></div></section>
+  <section class="panel" aria-label="工單清單">
+    <nav class="views" id="views" aria-label="清單檢視">
+      <button type="button" class="view" data-view="board" aria-pressed="true">總覽</button>
+      <button type="button" class="view" data-view="cards" aria-pressed="false">AgentQ 卡片</button>
+      <button type="button" class="view" data-view="specs" aria-pressed="false">規格工單</button>
+      <button type="button" class="view" data-view="worktrees" aria-pressed="false">工作樹</button>
+      <button type="button" class="view" data-view="branches" aria-pressed="false">分支狀態</button>
+      <a class="tree-link" href="git-tree.html">Git 樹狀圖</a>
+    </nav>
+    <div class="filters">
+      <label class="search-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <span class="sr-only">搜尋工單</span>
+        <input type="search" id="search" placeholder="搜尋編號、標題、認領人或分支" autocomplete="off">
+      </label>
+      <label class="sr-only" for="filter">篩選狀態</label>
+      <select id="filter"></select>
+      <p id="result-count" class="result-count" role="status"></p>
+    </div>
+    <p class="branch-note" id="branch-note" hidden></p>
+    <div class="table-scroll" id="table-scroll" hidden>
+      <table id="dashboard-table">
+        <thead><tr id="columns"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" class="empty">讀取工單中</p>
+    <button type="button" class="clear-empty" id="clear-empty" hidden>清除篩選</button>
+    <noscript><p class="no-script">請啟用 JavaScript 以瀏覽此檔案所含的工單資料。</p></noscript>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="detail-header">
+    <div><div class="badges" id="detail-badges"></div><h2 id="detail-title"></h2></div>
+    <form method="dialog"><button class="detail-close" type="submit">關閉詳情</button></form>
+  </div>
+  <div id="detail-body" class="detail-body"></div>
+</dialog>
+<script id="dashboard-data" type="application/json">__AGENTQ_DASHBOARD_DATA__</script>
+<style>
+html{scroll-padding-top:58px}
+.board-path{display:flex;align-items:center;position:sticky;top:0;z-index:999;gap:6px;padding:6px clamp(8px,2vw,28px);background:#101e30;color:#eff6ff;font:600 14px/1.45 "Segoe UI","Microsoft JhengHei",sans-serif;box-shadow:0 2px 9px #0b172929;min-height:44px;box-sizing:border-box}
+.board-path a,.board-path button{display:block;box-sizing:border-box;color:#cdf1ff;text-decoration:none;background:transparent;font:inherit;padding:6px;border:0;border-radius:6px;cursor:pointer;margin:0;white-space:nowrap;min-width:0;width:auto}
+.board-path button{background:#244560;flex:none;padding-inline:10px}
+.board-path a:hover,.board-path button:hover,.board-path a:focus-visible,.board-path button:focus-visible{background:#35617b;color:white;outline:2px solid #86e8d1}
+.board-path [aria-current]{color:#85f5cf}
+.board-path .bp-trail{display:flex;flex:1;align-items:center;overflow:auto;min-width:0;scrollbar-width:thin}
+.board-path .bp-trail a{flex:none}
+.board-path .bp-trail a+a:before{content:"›";margin-right:10px;color:#99adc2}
+.board-path .bp-links{position:absolute;top:100%;right:5px;width:min(340px,96%);display:grid;grid-template-columns:1fr 1fr;background:#152b41;padding:8px;box-shadow:0 12px 28px #0004;max-height:60vh;overflow:auto;border-radius:0 0 10px 10px;box-sizing:border-box}
+.board-path .bp-links[hidden]{display:none}
+.board-path .bp-links a{padding:10px}
+#detail .detail-header{top:45px}
+@media(max-width:520px){.board-path{font-size:13px}.board-path button{padding-inline:7px}}
+</style>
+<nav id="board-path" class="board-path" aria-label="工作看板麵包屑">
+<div class="bp-trail"></div><button type="button" aria-expanded="false">切換頁面 ▾</button>
+<div class="bp-links" hidden>
+<a data-bp="0" href="/#board">總覽</a>
+<a data-bp="1" href="/#cards">AgentQ 卡片</a>
+<a data-bp="2" href="/#specs">規格工單</a>
+<a data-bp="3" href="/#worktrees">工作樹</a>
+<a data-bp="4" href="/#branches">分支狀態</a>
+<a data-bp="5" href="/git-tree.html#a">Git 樹狀圖</a>
+<a data-bp="6" href="/compare.html?nav=2">並排比較</a>
+<a data-bp="7" href="/compare.html?nav=2#a">分支軌跡</a>
+<a data-bp="8" href="/compare.html?nav=2#b">關聯探索</a>
+<a data-bp="9" href="/compare.html?nav=2#c">審查工作台</a>
+</div></nav><script>
+"use strict";
+(() => {
+  const byId = id => document.getElementById(id);
+  const array = value => Array.isArray(value) ? value : [];
+  const string = value => typeof value === "string" ? value : "";
+  const node = (tag, content, className) => {
+    const item = document.createElement(tag);
+    if (content !== undefined) item.textContent = content;
+    if (className) item.className = className;
+    return item;
+  };
+  const notices = byId("banners");
+  const showNotice = message => notices.append(node("p", message, "banner"));
+  const httpMode = window.location.protocol === "http:" || window.location.protocol === "https:";
+  const object = value => value && typeof value === "object" && !Array.isArray(value);
+  const writeText = (element, value) => {
+    if (element.textContent !== value) element.textContent = value;
+  };
+  let data;
+  try {
+    data = JSON.parse(byId("dashboard-data").textContent);
+    if (!data || typeof data !== "object" || !data.snapshot) throw Error("Invalid dashboard data");
+  } catch {
+    if (!httpMode) {
+      byId("snapshot-version").textContent = "資料未載入";
+      byId("empty").textContent = "無法讀取工單資料。請重新產生看板。";
+      showNotice("此檔案尚未包含可讀取的 AgentQ 快照。");
+      return;
+    }
+    data = {snapshot:{}};
+  }
+
+  const stateNames = {
+    draft: "草稿", open: "已建卡待承接", in_progress: "進行中",
+    in_review: "驗收中", done: "已完成", cancelled: "已取消",
+    unlinked: "規格待開工", linked: "已有卡片", checked: "規格已勾選",
+    isolated:"僅隔離樹", archived: "封存", unknown: "未知狀態"
+  };
+  const states = ["draft", "open", "in_progress", "in_review", "done", "cancelled"];
+  const overviewRank = ["in_progress", "in_review", "open", "draft", "unlinked", "done", "cancelled"];
+  let cards = [];
+  let tasks = [];
+  let trees = [];
+  let branches = [];
+  const duplicateKeys = new Map();
+  const activeStates = ["draft", "open", "in_progress", "in_review"];
+  const getState = row => {
+    if (row.kind === "card") {
+      if (row.status === "done" && row.resolution === "cancelled") return "cancelled";
+      return states.includes(row.status) ? row.status : "unknown";
+    }
+    if (row.isolatedOnly) return "isolated";
+    if (row.archived) return "archived";
+    if (row.checked) return "checked";
+    return array(row.cardIds).length ? "linked" : "unlinked";
+  };
+  function renderNotices() {
+    notices.replaceChildren();
+    duplicateKeys.clear();
+    for (const card of cards) {
+      if (!activeStates.includes(getState(card)) || !card.taskKey) continue;
+      const key = card.taskKey;
+      duplicateKeys.set(key, [...(duplicateKeys.get(key) || []), card.id]);
+    }
+    for (const [key, ids] of duplicateKeys) {
+      if (ids.length > 1) showNotice("規格 " + key + " 有多張未結案卡片：" + ids.join("、"));
+    }
+    array(data.warnings).filter(message => string(message)).forEach(showNotice);
+  }
+
+  const timestamp = new Intl.DateTimeFormat("zh-TW", {
+    month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false,
+    timeZone:"Asia/Taipei"
+  });
+  const dateLabel = value => {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.valueOf()) ? string(value) : timestamp.format(date);
+  };
+  function renderSnapshot() {
+    const project = string(data.repo);
+    if (project) writeText(byId("project"), project);
+    const snapshot = data.snapshot || {};
+    const ref = string(snapshot.ref);
+    const commit = string(snapshot.commit);
+    writeText(byId("snapshot-version"), [ref, commit.slice(0, 8)].filter(Boolean).join(" · ") || "來源版本未記錄");
+    const updated = dateLabel(snapshot.updatedAt);
+    const generated = dateLabel(data.generatedAt);
+    writeText(byId("snapshot-time"), [updated && "卡片版本 " + updated, generated && "產生於 " + generated, (updated || generated) && "台北時間"].filter(Boolean).join(" · "));
+    writeText(byId("snapshot-notice"), string(snapshot.notice));
+  }
+
+  const metricDefs = [
+    ["unlinked","規格待開工 · 項","specs"], ["open","已建卡待承接 · 張","cards"],
+    ["in_progress","進行中 · 張","cards"], ["in_review","驗收中 · 張","cards"],
+    ["done","已完成 · 張","cards"], ["conflict","跨工作樹狀態衝突","specs"],
+    ["isolated","僅隔離工作樹","specs"], ["issue","工單關聯異常","cards"]
+  ];
+  let boardTasks = [];
+  const filters = {
+    board: [["","全部狀態"], ...states.map(key => [key,stateNames[key]]), ["unlinked","規格待開工"]],
+    cards: [["","全部狀態"],["issue","工單關聯異常"], ...states.map(key => [key,stateNames[key]])],
+    specs: [["","全部規格"],["conflict","跨工作樹狀態衝突"],["isolated","僅隔離工作樹"], ["unchecked","未勾選"],["unlinked","規格待開工"],["linked","已有卡片"],["checked","已勾選"],["archived","封存"]],
+    worktrees: [["","全部工作樹"],["linked","已連結卡片"],["unlinked","無卡片對照"]],
+    branches: [["","全部分支"],["local","本機分支"],["remote","遠端追蹤"],["current","目前分支"],["orphan","無共同祖先"]]
+  };
+  const state = {view:"board", filter:""};
+  const metrics = byId("metrics");
+  const views = byId("views");
+  const filter = byId("filter");
+  const search = byId("search");
+  const rows = byId("rows");
+  let cardById = new Map();
+  const sets = {board:[], cards:[], specs:[], worktrees:[], branches:[]};
+  const branchNote = byId("branch-note");
+  function renderBranchNote() {
+    const branchDate = dateLabel(data.branchesGeneratedAt || data.live?.branchesUpdatedAt);
+    writeText(branchNote, [
+      branchDate && "本機 Git 快照 " + branchDate + " 台北時間",
+      "領先與落後以主要工作區的本機 main 為基準"
+    ].filter(Boolean).join(" · "));
+  }
+  const clearEmpty = byId("clear-empty");
+  const metricButtons = [];
+
+  metricDefs.forEach(([key, label, view]) => {
+    const button = node("button", undefined, "metric");
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    const name = node("span", undefined, "metric-label");
+    const dot = node("span", undefined, "dot " + key);
+    dot.setAttribute("aria-hidden", "true");
+    name.append(dot, node("span", label));
+    const value = node("span", "0", "metric-value");
+    button.append(name, value);
+    button.addEventListener("click", () => navigate(view, key));
+    metricButtons.push({button, key, view, value});
+    (["conflict","isolated","issue"].includes(key) ? byId("audit") : metrics).append(button);
+  });
+
+  const normalize = value => string(value).normalize("NFKC").toLocaleLowerCase("zh-TW");
+  function branchRepo(row) {
+    if (row.repo === "main") return "主要工作區";
+    if (row.repo === "isolated") return "AgentQ 隔離工作區";
+    return string(row.repo) || "來源未記錄";
+  }
+
+  function branchRefType(row) {
+    if (row.refKind === "local") return "本機分支";
+    if (row.refKind === "remote") return "遠端追蹤";
+    return row.refKind || "參照類型未記錄";
+  }
+
+  function branchRelation(row) {
+    if (row.relation === "orphan") return "無共同祖先";
+    if (Number.isInteger(row.ahead) && row.ahead >= 0
+      && Number.isInteger(row.behind) && row.behind >= 0) {
+      return "領先 " + row.ahead + " · 落後 " + row.behind;
+    }
+    if (row.relation === "shared") return "有共同祖先";
+    if (row.relation === "unknown" || !row.relation) return "尚未比對";
+    return string(row.relation) || "尚未比對";
+  }
+
+  function branchWorktrees(row) {
+    return array(row.worktrees)
+      .filter(item => item && typeof item === "object" && string(item.path))
+      .map(item => [string(item.path), string(item.state)].filter(Boolean).join(" · "));
+  }
+
+  function isMatch(row, filterValue, words) {
+    if (row.kind === "branch") {
+      if (filterValue === "current" && !row.isCurrent) return false;
+      if (filterValue === "orphan" && row.relation !== "orphan") return false;
+      if (["local", "remote"].includes(filterValue) && row.refKind !== filterValue) return false;
+      const haystack = normalize([
+        row.name, row.repo, branchRepo(row), branchRefType(row), row.commit, row.subject,
+        row.upstream, row.upstreamStatus, branchRelation(row), ...branchWorktrees(row),
+        ...array(row.cardIds).map(cardLabel)
+      ].join(" "));
+      return words.every(word => haystack.includes(word));
+    }
+    const current = row.kind === "tree" ? (array(row.cardIds).length ? "linked" : "unlinked") : getState(row);
+    if (filterValue === "conflict" || filterValue === "issue") {
+      if (!row[filterValue]) return false;
+    } else if (filterValue === "unchecked") {
+      if (row.checked || row.archived || row.isolatedOnly) return false;
+    } else if (filterValue && current !== filterValue) return false;
+    if (!words.length) return true;
+    const haystack = normalize([row.issue, row.difference, row.id, row.key, row.taskKey, row.title, row.feature, row.group, row.ownerLabel,row.assignee, row.summary, row.owner, row.sessionId,
+      row.branch, row.commit, row.sourcePath, row.ref, row.label, stateNames[current], ...array(row.cardIds).map(cardLabel)].join(" "));
+    return words.every(word => haystack.includes(word));
+  }
+
+  function badge(key, label) {
+    return node("span", label || stateNames[key] || stateNames.unknown, "badge " + key);
+  }
+  function hasDuplicate(row) {
+    const matches = duplicateKeys.get(row.taskKey) || [];
+    return matches.length > 1 && matches.includes(row.id);
+  }
+  function badges(row) {
+    const group = node("div", undefined, "badges");
+    if (row.kind === "tree") {
+      const linked = array(row.cardIds).length > 0;
+      group.append(badge(linked ? "linked" : "unlinked", linked ? "已連結卡片" : "無卡片對照"));
+      return group;
+    }
+    if (row.kind === "branch") {
+      group.append(badge(row.refKind === "local" ? "linked" : "archived", branchRefType(row)));
+      if (row.isCurrent) group.append(badge("current-ref", "目前分支"));
+      return group;
+    }
+    group.append(badge(getState(row)));
+    if (row.kind === "card" && hasDuplicate(row)) group.append(badge("duplicate", "疑似重複"));
+    return group;
+  }
+  function trustedLink(raw) {
+    if (httpMode && typeof raw === "string" && /^\/source\/[0-9a-f]{24}$/.test(raw)) return raw;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== "file:" || url.hostname) return "";
+      return url.href;
+    } catch { return ""; }
+  }
+  function detailsField(fields, label, content) {
+    fields.append(node("dt", label));
+    const value = node("dd");
+    if (typeof content === "string" || content === undefined) value.textContent = content || "—";
+    else value.append(content);
+    fields.append(value);
+  }
+  function detailsList(body, title, values) {
+    if (!values.length) return;
+    body.append(node("h3", title));
+    const list = node("ul");
+    values.forEach(value => list.append(node("li", value)));
+    body.append(list);
+  }
+  const detail = byId("detail");
+  let detailTrigger;
+  let selectedDetail;
+  const rowButtons = new Map();
+  function rowIdentity(row) {
+    if (row.kind === "card") return JSON.stringify(["card", row.id]);
+    if (row.kind === "task") return JSON.stringify(["task", row.key || row.id]);
+    if (row.kind === "branch") return JSON.stringify(["branch", row.repo, row.refKind, row.name]);
+    return JSON.stringify(["tree", row.repo, row.path || row.label, row.branch]);
+  }
+  detail.addEventListener("close", () => {
+    if (detail.open) return;
+    if (selectedDetail && activeRoute?.id) {
+      if (history.state?.opened) history.back();
+      else {
+        history.replaceState({saved:snapshotView()},'',address({view:state.view}));
+        applyRoute();
+      }
+    }
+    const current = selectedDetail && rowButtons.get(rowIdentity(selectedDetail));
+    if (current) current.focus({preventScroll:true});
+    else if (detailTrigger && detailTrigger.isConnected) detailTrigger.focus({preventScroll:true});
+    selectedDetail = undefined;
+  });
+  let controlKey="", submitting=false, rosterLive={};
+  const fleet=byId("agent-list"), receipt=byId("dispatch-receipt");
+  const agentNames={"codex":"Codex","claude-code":"Claude Code",cursor:"Cursor",antigravity:"Antigravity"};
+  const sessionStates={active:"活動中",waiting:"等待確認",recent:"近期活動",done:"本輪結束",idle:"等待輸入",stopped:"已停止",stale:"訊號逾時",unknown:"未知"};
+  const liveStates=["active","waiting","recent"];
+  function pulseAge(at){
+    const age=Math.floor(Date.now()/1000-at);
+    if(age< -30)return "時間異常";
+    return age<60?Math.max(0,age)+" 秒前":age<3600?Math.floor(age/60)+" 分前":age<86400?Math.floor(age/3600)+" 小時前":Math.floor(age/86400)+" 天前";
+  }
+  function renderRecheck(r){
+    const host=byId("review-run");
+    if(!r||!r.total){host.hidden=true;return}
+    host.hidden=false;
+    if(host.dataset.record===JSON.stringify(r))return;
+    host.dataset.record=JSON.stringify(r);
+    const card=cards.find(c=>c.id===r.card);
+    const heading=node("div",undefined,"agent-title");
+    const title=node("button",r.card+" · "+(card?.title||"工單驗收"),"agent-task");
+    title.type="button";
+    title.onclick=()=>{const current=cards.find(c=>c.id===r.card);if(current)showDetail(current,title)};
+    heading.append(title,node("strong",r.status));
+    const success=r.results.filter(t=>t.outcome==="passed").length;
+    const info=node("small","原認領人 "+(card?.owner||"待核對")+"　·　複驗 "+r.reviewer+"　·　"+r.version.slice(0,8)+"　·　"+new Date((r.finished||r.started)*1000).toLocaleString("zh-TW"));
+    const results=node("details"),summary=node("summary","測試明細　通過 "+success+"　未通過或略過 "+(r.results.length-success));
+    results.open=!!host.querySelector("details[open]");
+    results.append(summary);
+    for(const t of r.results)results.append(node("div",(t.outcome==="passed"?"✓ ":"! "+t.outcome+" ")+t.test));
+    host.replaceChildren(heading,info,meterFor("複驗已通過",success,r.total),results);
+    if(r.current)host.insertBefore(node("small","目前測試 · "+r.current),results)
+  }
+  function meterFor(label,completed,total){
+    const section=node("div",undefined,"pulse-meter");
+    const percent=Math.floor(100*completed/total);
+    const head=node("div",undefined,"session-head");
+    head.append(node("span",label),node("strong",percent+"%"));
+    const track=node("progress");
+    track.max=total;track.value=completed;
+    track.setAttribute("aria-label",label+" 已完成 "+completed+" 項，共 "+total+" 項");
+    section.append(head,track,node("small","完成 "+completed+" / "+total+"　剩餘 "+(total-completed)+" 項"));
+    return section
+  }
+  const openLists=new Set();
+  function addProgress(pane,r,synced){
+    const work=synced?r.progress:null;
+    const stateLabel={blocked:"阻塞中",handoff:"正在交接",submit:"準備交件"}[r.reportState];
+    if(stateLabel)pane.append(node("strong"," · "+stateLabel));
+    if(work?.total>0){
+      const current=r.reportedTask||(work.current?work.current+" · "+work.title:work.left?"尚未回報當前 Task":"項目已完成，待工單驗收");
+      pane.append(node("div",(work.left?"目前 Task　":"")+current,"current-task"),meterFor(work.source,work.done,work.total));
+      if(work.items?.length){
+        const key=JSON.stringify([r.tool,r.id,r.card?.id]);
+        const list=node("details"),labels={checked:"規格已勾選",reported:"Agent 已完成",current:"進行中",pending:"待辦"};
+        list.open=openLists.has(key);
+        list.ontoggle=()=>{if(list.isConnected)list.open?openLists.add(key):openLists.delete(key)};
+        list.append(node("summary","Task 清單 · "+work.items.length+" 項"));
+        for(const t of work.items)list.append(node(t.state==="current"?"strong":"div",labels[t.state]+" · "+t.id+" "+(t.title||"")));
+        pane.append(list)
+      }
+    }
+    if(!work&&synced&&r.reportedTask)pane.append(node("div","目前 Task　"+r.reportedTask,"current-task"));
+    if(r.plan?.[1]>0){
+      if(r.stepIndex)pane.append(node("small","目前執行第 "+r.stepIndex+" 步"));
+      pane.append(meterFor(r.reported?"Agent 主動回報":"Agent 執行清單",r.plan[0],r.plan[1]))
+    }else if(!work){
+      pane.append(node("small",r.count>0?r.unit+" "+r.count+" · 總量未知":"尚無進度清單"));
+      if(liveStates.includes(r.state)){
+        const track=node("progress");
+        track.setAttribute("aria-label","活動中，尚無可計算的進度");
+        track.title="活動中 · 尚無總數";
+        pane.append(track)
+      }
+    }
+  }
+  function sessionView(r,synced){
+    const live=liveStates.includes(r.state);
+    const pane=node("div",undefined,"session-row"+(live?" pulse-live":""));
+    const head=node("div",undefined,"session-head");
+    const who=node("code",r.id.slice(0,5)+"…"+r.id.slice(-5));
+    who.title=r.id;
+    const when=node("time",pulseAge(r.at));
+    when.title=new Date(r.at*1000).toLocaleString("zh-TW");
+    head.append(who,when);
+    pane.append(head,node("strong",(live?"":"上次 · ")+(sessionStates[r.state]||"未知")));
+    if(r.action!==sessionStates[r.state])pane.append(node("span"," · "+r.action));
+    const settings=node("dl",undefined,"session-settings");
+    for(const [label,value] of [["模型",r.model],["推理強度",r.effort]]){
+      settings.append(node("dt",label),node("dd",value||"未提供"));
+    }
+    pane.append(settings);
+    if(r.topic)pane.append(node("small","標題推估 · "+r.topic));
+    if(r.card&&synced){
+      const b=node("button",r.card.id+" · "+r.card.title,"agent-task");
+      b.type="button";b.title="依 "+r.card.by+" 對應";
+      b.onclick=()=>{const c=cards.find(x=>x.id===r.card.id);if(c)showDetail(c,b)};
+      pane.append(b,node("small","對應依據 · "+r.card.by))
+    }else pane.append(node("small",synced?"未對應進行中工單":"工單待同步"));
+    addProgress(pane,r,synced);
+    pane.append(node("small",[r.workspace,r.branch].filter(Boolean).join(" / ")));
+    return pane
+  }
+  function isExecuting(r){
+    const age=Date.now()/1000-r.at;
+    return r.state==="active" && age>=-30 && age<=120;
+  }
+  function renderSessions(item,id,info,synced){
+    if(!info?.ok){
+      item.append(node("p","Session 來源暫時無法讀取"));
+      return;
+    }
+    const list=array(info.sessions).filter(isExecuting);
+    if(!list.length)item.append(node("p","目前沒有執行中的工作階段"));
+    for(const r of list)item.append(sessionView(r,synced));
+  }
+  function capacityChoice(id,synced){
+    const info=rosterLive[id],c=info?.capacity;
+    const a=cards.flatMap(x=>array(x.candidates)).find(x=>x.id===id);
+    if(!synced||!c)return ["check","等候同步"];
+    if(cards.filter(x=>x.status==="in_review").length>=3)return ["stop","實作暫停 · 驗收滿額"];
+    if(a&&!a.ready)return ["stop","名冊暫不可用"];
+    if(!a&&c.rank==="ready")return ["check","先核對名冊"];
+    return [c.rank,c.label]
+  }
+  function capacitySummary(c){
+    if(!c?.windows?.length)return c?.at?"快照過期":"未知";
+    return c.windows.map(w=>windowName(w)+" "+w.remaining+"%").join(" · ")
+  }
+  function windowName(w){return w.minutes===300?"5 小時":w.minutes===10080?"7 天":w.minutes+" 分鐘"}
+  function clockAt(sec){return new Date(sec*1000).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})}
+  const REFRESHABLE=new Set(["antigravity","codex"]);
+  const refreshPending={}, refreshMsg={}, refreshTimers={};
+  function setRefreshMsg(id,text,ttl=0){
+    clearTimeout(refreshTimers[id]);refreshMsg[id]=text;
+    if(text&&ttl>0)refreshTimers[id]=setTimeout(()=>{refreshMsg[id]="";renderFleet()},ttl);
+  }
+  async function refreshQuota(id){
+    if(refreshPending[id]||rosterLive[id]?.capacity?.refresh?.running)return;
+    refreshPending[id]=true;setRefreshMsg(id,"正在送出額度刷新請求…");renderFleet();
+    try{
+      if(!controlKey)await getControl();
+      if(!controlKey){setRefreshMsg(id,"看板尚未連線，請重新整理後再試。",8000);return}
+      const res=await fetch("/api/refresh-quota",{method:"POST",headers:{"Content-Type":"application/json","X-Board-Key":controlKey},body:JSON.stringify({agent:id})});
+      const reply=await res.json().catch(()=>({}));
+      if(res.ok&&reply.refresh){
+        if(rosterLive[id]?.capacity)rosterLive[id].capacity.refresh=reply.refresh;
+        setRefreshMsg(id,"");
+      }else{
+        setRefreshMsg(id,reply.error||"無法啟動額度刷新，請稍後再試。",8000);
+      }
+    }catch{
+      setRefreshMsg(id,"本機看板連線中斷，請重新整理後再試。",8000);
+    }finally{
+      refreshPending[id]=false;renderFleet();
+    }
+  }
+  function showCapacity(item,id,info,synced){
+    const c=info?.capacity,[rank,label]=capacityChoice(id,synced);
+    const panel=node("div",undefined,"capacity");
+    for(const [name,value,key] of [["Session 心跳",c?.heartbeat,""],["執行狀態",c?.state,""],["可派工性",label,rank]]){
+      const row=node("div",undefined,"cap-line");
+      row.append(node("span",name),node("strong",value||"未知",key));panel.append(row)
+    }
+    if(REFRESHABLE.has(id)&&httpMode){
+      const qh=node("div",undefined,"quota-head");
+      qh.append(node("div","剩餘額度","quota-title"));
+      const busy=!!(c?.refresh?.running||refreshPending[id]);
+      const btn=node("button",busy?"刷新中…":"↻ 刷新額度","quota-refresh");
+      btn.type="button";btn.disabled=busy;
+      btn.onclick=()=>refreshQuota(id);
+      qh.append(btn);
+      panel.append(qh);
+    }else{
+      panel.append(node("div","剩餘額度","quota-title"));
+    }
+    const old=!c?.windows?.length&&array(c?.last).length>0;
+    if(!c?.windows?.length)panel.append(node("div",(old?"舊資料 · "+clockAt(c.at)+" 的數字，不作派工依據":capacitySummary(c))+" · "+({"cursor":"請核對 Cursor 用量頁","antigravity":"請核對模型額度","claude-code":"請核對 /usage","codex":"請核對 /status"}[id]||"待回報")));
+    for(const w of old?array(c.last):array(c?.windows)){
+      const line=node("div",undefined,"cap-line"),meter=node("progress");
+      if(old)line.style.opacity="0.55",meter.style.opacity="0.55";
+      line.append(node("strong",windowName(w)+" · "+w.remaining+"%"+(old?"（舊）":"")),node("span",w.passed?"已於 "+clockAt(w.reset)+" 重置，數字待更新":w.reset?clockAt(w.reset)+" 重置":"滿額未啟用"));
+      meter.max=100;meter.value=w.remaining;meter.setAttribute("aria-label",windowName(w)+" 剩餘額度 "+w.remaining+"%");
+      if(w.remaining<=10)meter.className="low";
+      panel.append(line,meter)
+    }
+    if(c?.at)panel.append(node("small",c.source+" · "+clockAt(c.at)));
+    if(REFRESHABLE.has(id)){
+      const rf=c?.refresh,nowSec=Date.now()/1000;
+      const serverMsg=rf?.running?rf.message:(rf?.message&&rf?.finishedAt&&nowSec-rf.finishedAt<(rf.ok?30:180)?rf.message:"");
+      const msg=refreshMsg[id]||serverMsg;
+      if(msg)panel.append(node("small",msg));
+    }
+    item.append(panel)
+  }
+  function updateChoices(synced){
+    document.querySelectorAll("[data-capacity-id]").forEach(el=>{
+      const id=el.dataset.capacityId,c=rosterLive[id]?.capacity;
+      el.textContent=capacityChoice(id,synced)[1]+" · "+(c?.state||"未知")+" · 餘額 "+capacitySummary(c)
+    })
+  }
+  function renderFleet(){
+    const synced=data.live?.governanceState==="synced"&&!requestFailed;
+    updateChoices(synced);
+    const ready=Object.entries(agentNames).filter(([id])=>capacityChoice(id,synced)[0]==="ready").map(x=>x[1]);
+    const reviews=cards.filter(x=>x.status==="in_review").length;
+    byId("capacity-note").textContent=!synced?"治理資料待同步":reviews>=3?"驗收 "+reviews+" / 3 · 暫停新實作，可先預指派草稿":ready.length?"可優先考慮 · "+ready.join("、"):"目前沒有確認可立即接實作的 Agent";
+    renderRecheck(rosterLive.codex?.recheck);
+    const newRows=[];
+    for(const [id,label] of Object.entries(agentNames)){
+      const info=rosterLive[id], active=array(info?.tasks);
+      const drafts=cards.filter(c=>c.status==="draft"&&c.assignee===id);
+      const waiting=cards.filter(c=>c.status==="open"&&c.assignee===id);
+      const review=cards.filter(c=>c.status==="in_review"&&c.owner?.split("/").pop()===id);
+      const item=node("article",undefined,"agent-item");
+      const line=node("div",undefined,"agent-heading");
+      const status=node("span",info?.running==null?"未知":info.running?"工具在線":"未偵測","agent-pulse");
+      if(info?.running)status.classList.add("on");
+      line.append(node("strong",label),status);item.append(line);
+      showCapacity(item,id,info,synced);
+      renderSessions(item,id,info,synced);
+      if(!active.length&&!array(info?.sessions).length)item.append(node("p",!synced||!Array.isArray(info?.tasks)?"工作狀態待同步":info.unmatched?"未設定 AGENTQ_BOARD_USER，無法對應本機工單":"無進行中工單"));
+      for(const work of active.filter(w=>!synced||!info?.ok||!array(info.sessions).some(r=>isExecuting(r)&&r.card?.id===w.id))){
+        const title=node("button",(synced?"":"上次同步 · ")+work.id+"　"+work.title,"agent-task");
+        title.type="button";title.onclick=()=>{const c=cards.find(x=>x.id===work.id);if(c)showDetail(c,title)};
+        item.append(title,node("small",[work.branch,work.worktree].filter(Boolean).join(" · ")))
+      }
+      const counts=node("div",undefined,"agent-counts");
+      for(const [name,list] of [["草稿",drafts],["待接",waiting],["驗收",review]]){
+        const b=node("button",name+" "+list.length);
+        b.type="button";b.disabled=!list.length;
+        b.onclick=()=>{navigate("cards",name==="草稿"?"draft":name==="待接"?"open":"in_review",id);byId("views").scrollIntoView()};
+        counts.append(b)
+      }
+      item.append(counts);newRows.push(item)
+    }
+    if(fleet.textContent!==newRows.map(el=>el.textContent).join("")||fleet.dataset.rev!==data.snapshot?.commit){
+      fleet.replaceChildren(...newRows);fleet.dataset.rev=data.snapshot?.commit||""
+    }
+  }
+  let channel,watchdog;
+  function noPulse(){
+    rosterLive={};controlKey="";renderFleet();
+    byId("agent-stamp").textContent="訊號中斷 · 重新連線中"
+  }
+  async function getControl(){
+    try{
+      const res=await fetch("/api/control",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+      if(res.ok)controlKey=(await res.json()).key
+    }catch{controlKey=""}
+  }
+  function monitor(){
+    if(channel)channel.close();
+    channel=new EventSource("/api/session-events");
+    channel.onopen=getControl;
+    channel.onmessage=e=>{
+      clearTimeout(watchdog);
+      try{
+        rosterLive=JSON.parse(e.data).agents;
+        if(!rosterLive?.codex)throw Error();
+        byId("agent-stamp").textContent="● 即時推送　"+new Date().toLocaleTimeString("zh-TW",{hour12:false});
+        renderFleet()
+      }catch{noPulse()}
+      watchdog=setTimeout(()=>{noPulse();monitor()},16000)
+    };
+    channel.onerror=noPulse
+  }
+  window.addEventListener("pagehide",()=>{channel?.close();clearTimeout(watchdog)});
+  window.addEventListener("pageshow",e=>{if(e.persisted&&httpMode)monitor()});
+  function cardLabel(id){
+    const card=cardById.get(id);
+    return card?.title && card.title!==id ? id+' · '+card.title : id;
+  }
+  function requirement(row){
+    if (string(row.summary).trim()) return row.summary.trim();
+    const linked=tasks.find(t=>array(t.cardIds).includes(row.id) && t.title);
+    return linked ? '規格任務 '+linked.id+' · '+linked.title : '尚未填寫任務需求';
+  }
+  async function dispatchDraft(row,target,button,result,grid){
+    if(submitting)return;
+    if(!controlKey||requestFailed||data.live?.governanceState!=="synced"||row.draftVersion!==data.snapshot?.commit){
+      result.textContent="版本已變更或看板未連線，請重新整理。";return
+    }
+    submitting=true;button.disabled=true;
+    for(const b of grid.children)b.disabled=true;
+    const stamp=row.id+" → "+target;
+    function announce(text){result.textContent=text;receipt.hidden=false;receipt.textContent=stamp+"　"+text}
+    announce("請在 Windows 確認視窗核對卡號與人選，按「是」後等候遠端回執。");
+    try{
+      const res=await fetch("/api/assign",{method:"POST",headers:{"Content-Type":"application/json","X-Board-Key":controlKey},
+        body:JSON.stringify({card:row.id,agent:target,version:row.draftVersion})});
+      const reply=await res.json();
+      if(!res.ok)announce(reply.error||"未取得寫入回執，請核對最新狀態。");
+      else if(reply.status==="cancelled")announce("已取消，未更動。");
+      else if(reply.status==="assigned"&&reply.card===row.id&&reply.agent===target){
+        announce("已預指派 · 仍為草稿，待本人核准。");return
+      }else announce("未取得寫入回執，請核對最新狀態。")
+    }catch{announce("連線中斷，結果未知。請重新同步後核對。")}
+    finally{submitting=false}
+    button.disabled=false;
+    for(const b of grid.children)b.disabled=b.dataset.blocked==="yes";
+  }
+  function approvalPanel(panel,row){
+    const btn=node("button","核准工單 ↗","confirm-assign");
+    const note=node("p","需通過 Windows Hello。核准後轉為待承接，不會自動開工。");
+    note.setAttribute("role","status");
+    btn.type="button";
+    const issues=[...array(row.blockers)];
+    if(!httpMode||requestFailed||data.live?.governanceState!=="synced"||!row.draftVersion||row.draftVersion!==data.snapshot?.commit)issues.push("等待最新治理同步");
+    if(!row.accept||!array(row.touches).length)issues.push("缺少驗收或修改範圍");
+    if(issues.length){btn.disabled=true;note.textContent="無法核准 · "+issues.join("、")}
+    btn.onclick=async()=>{
+      if(submitting)return;
+      function say(text){note.textContent=text;receipt.hidden=false;receipt.textContent=row.id+"　"+text}
+      if(!controlKey||requestFailed||data.live?.governanceState!=="synced"||row.draftVersion!==data.snapshot?.commit){
+        say("連線或版本已變更，請重新同步。");return
+      }
+      submitting=true;btn.disabled=true;
+      say("請核對卡號與範圍，再以 Windows Hello 驗證。");
+      try{
+        const res=await fetch("/api/approve",{method:"POST",headers:{"Content-Type":"application/json","X-Board-Key":controlKey},
+          body:JSON.stringify({card:row.id,version:row.draftVersion})});
+        const reply=await res.json();
+        if(res.ok&&reply.status==="approved"&&reply.card===row.id&&reply.version===row.draftVersion){
+          say("已核准 · 待承接。清單將於同步後更新。");btn.textContent="已核准";
+        }else if(res.ok&&reply.status==="cancelled"){
+          say("已取消，草稿未變更。");btn.disabled=false;
+        }else say(reply.error||"沒有核准回執，請重新整理核對。");
+      }catch{say("連線中斷，結果未知。請重新整理核對。")}
+      finally{submitting=false}
+    };
+    panel.append(node("h3","本人核准 · "+row.id),node("p","預指派："+(row.assignee||"未指定")));
+    detailsList(panel,"核准範圍",array(row.touches));
+    panel.append(note,btn)
+  }
+  function draftPanel(body,row){
+    const panel=node("section",undefined,"draft-plan");
+    body.prepend(panel);
+    panel.append(node("h3","任務需求"),node("p",requirement(row)));
+    const linked=tasks.filter(t=>array(t.cardIds).includes(row.id));
+    if(linked.length)detailsList(panel,"對應任務 · "+linked.length+" 項",linked.map(t=>t.id+" · "+t.title+(t.checked?"（已勾選）":"")+(t.conflict?" ⚠ 工作樹衝突":"")));
+    else panel.append(node("p","尚未對應到單筆 Task · "+(row.ref||"未填來源")));
+    panel.append(node("h3","驗收方式"),node("code",row.accept||"尚未提供"));
+    if(row.status!=="draft")return;
+    approvalPanel(panel,row);
+    const box=node("section",undefined,"draft-plan pick-agent");
+    panel.after(box);
+    box.append(node("h3","預指派給誰？"),node("p","目前 "+(row.assignee||"未指定")+"　·　草稿 → 本人核准 → 待承接 → Agent 接受後才開工"));
+    const reasons=[...array(row.blockers)];
+    if(data.live?.governanceState!=="synced"||row.draftVersion!==data.snapshot?.commit||!/^[a-f0-9]{40}$/.test(row.draftVersion||""))reasons.push("尚未同步最新版本");
+    if(!/^[A-Za-z0-9_-]+$/.test(row.id))reasons.push("卡號格式不支援");
+    if(!array(row.candidates).length)reasons.push("尚無名冊");
+    box.append(node("p",reasons.length?"暫停改派 · "+reasons.join("、"):"依賴與進行中路徑檢查通過 · 名冊可用不代表 IDE 在線"));
+    const grid=node("div",undefined,"candidate-grid"),preview=node("div");
+    box.append(grid,preview);
+    for(const a of array(row.candidates)){
+      const button=node("button");button.type="button";
+      const cap=node("small");cap.dataset.capacityId=a.id;
+      cap.textContent=capacityChoice(a.id,data.live?.governanceState==="synced"&&!requestFailed)[1]+" · "+(rosterLive[a.id]?.capacity?.state||"未知")+" · 餘額 "+capacitySummary(rosterLive[a.id]?.capacity);
+      const current=a.id===row.assignee;
+      button.append(node("strong",a.id+" · "+(current?"已預指派":reasons.length?"暫停改派":a.ready?"可選":"暫不可用")),node("small",array(a.roles).join(" / ")+(a.busy?.length?" · 忙碌 "+a.busy.join("、"):"")));
+      button.append(cap);
+      button.disabled=current||!a.ready||!!reasons.length||!/^[A-Za-z0-9_-]+$/.test(a.id);
+      button.onclick=()=>{
+        for(const b of grid.children)b.setAttribute("aria-pressed",String(b===button));
+        const confirm=node("button","確認指派 ↗","confirm-assign"),result=node("p","下一步由 Windows 顯示確認視窗。只更新草稿預指派，不會自動核准。");
+        result.setAttribute("role","status");
+        confirm.type="button";
+        confirm.onclick=()=>dispatchDraft(row,a.id,confirm,result,grid);
+        preview.replaceChildren(node("h3",row.id+"　"+(row.assignee||"未指定")+" → "+a.id),result,confirm);
+      };
+      button.dataset.blocked=button.disabled?"yes":"no";
+      grid.append(button)
+    }
+  }
+  function renderDetail(row) {
+    const body = byId("detail-body");
+    const fields = node("dl", undefined, "detail-fields");
+    const header = byId("detail-badges");
+    header.replaceChildren(...badges(row).children);
+    byId("detail-title").textContent = row.title || row.name || row.label || row.branch || row.id || "工單詳情";
+    body.replaceChildren(fields);
+    if (row.kind === "card") {
+      draftPanel(body,row);
+      detailsField(fields, "卡片", row.id);
+      if(row.sharedProgress) detailsField(fields,"共用進度",row.sharedProgress.done+" / "+row.sharedProgress.total);
+      detailsField(fields, "認領人", row.ownerLabel||row.owner||"待核對");
+      detailsField(fields, "Session", row.sessionId || "未記錄");
+      detailsField(fields, "工作分支", row.branch || "未記錄");
+      detailsField(fields, "最近卡片事件", dateLabel(row.updatedAt));
+      detailsField(fields, "規格工單", row.taskKey || row.ref || "未記錄");
+      detailsList(body, "修改範圍", array(row.touches));
+      detailsList(body, "依賴卡片", array(row.dependsOn).map(cardLabel));
+      if (hasDuplicate(row)) detailsList(body, "同一規格的未結案卡片", duplicateKeys.get(row.taskKey).map(cardLabel));
+      const history = array(row.history);
+      if (history.length) {
+        body.append(node("h3", "狀態歷程"));
+        const timeline = node("ul", undefined, "timeline");
+        history.slice().reverse().forEach(item => {
+          const from = stateNames[item.from] || string(item.from);
+          const to = item.to === "done" && row.resolution === "cancelled" ? stateNames.cancelled : stateNames[item.to] || string(item.to);
+          const action = [from, to].filter(Boolean).join(" → ") || "狀態更新";
+          const entry = node("li", action);
+          entry.append(node("span", [dateLabel(item.at), string(item.actor)].filter(Boolean).join(" · "), "sub"));
+          const reason = Object.hasOwn(historyReasons, item.reason) ? historyReasons[item.reason] : string(item.reason);
+          if (reason) entry.append(node("span", reason, "sub"));
+          timeline.append(entry);
+        });
+        body.append(timeline);
+      }
+    }
+    if (row.issue || row.difference) detailsField(fields,"資料核對",row.issue || row.difference);
+    if (row.kind === "task") {
+      detailsField(fields, "規格工單", row.key || row.id);
+      detailsField(fields, "規格", row.feature);
+      detailsField(fields, "工作包", row.group);
+      detailsField(fields, "規格位置", [row.sourcePath, row.line && "第 " + row.line + " 行"].filter(Boolean).join(" · "));
+      detailsList(body, "已連結卡片", array(row.cardIds).map(id => {
+        const card = cardById.get(id);
+        return card ? cardLabel(id) + (array(row.packageIds).includes(id) ? "（工作包）" : "") + " · " + stateNames[getState(card)] : id;
+      }));
+    }
+    if (row.kind === "tree") {
+      detailsField(fields, "分支", row.branch);
+      detailsField(fields, "版本", row.commit);
+      detailsList(body, "已連結卡片", array(row.cardIds).map(cardLabel));
+    }
+    if (row.kind === "branch") {
+      detailsField(fields, "來源工作區", branchRepo(row));
+      detailsField(fields, "參照類型", branchRefType(row));
+      detailsField(fields, "HEAD SHA", string(row.commit));
+      detailsField(fields, "提交時間", dateLabel(row.updatedAt));
+      detailsField(fields, "提交說明", string(row.subject));
+      detailsField(fields, "相對本機 main", branchRelation(row));
+      if (string(row.upstream)) detailsField(fields, "追蹤參照", row.upstream);
+      if (string(row.upstreamStatus)) detailsField(fields, "追蹤狀態", row.upstreamStatus);
+      detailsList(body, "已登記工作樹", branchWorktrees(row));
+      detailsList(body, "已連結卡片", array(row.cardIds).map(cardLabel));
+    }
+    const url = trustedLink(row.sourceUrl);
+    if (url) {
+      const link = node("a", "開啟本機來源");
+      link.href = url;
+      link.rel = "noopener noreferrer";
+      link.target = "_blank";
+      fields.append(node("dt", "來源"), node("dd"));
+      fields.lastElementChild.append(link);
+    }
+  }
+
+  function showDetail(row, trigger, restoring=false) {
+    if (!restoring && row.kind==='card') {
+      visit({view:state.view,id:row.id},{...snapshotView(),modal:0},true);
+      return;
+    }
+    byId('route-notice')?.remove();
+    selectedDetail = row;
+    detailTrigger = trigger;
+    renderDetail(row);
+    syncPath();
+    if (typeof detail.showModal === "function") detail.showModal();
+    else detail.setAttribute("open", "");
+  }
+
+  function updateOpenDetail() {
+    if (!detail.open || !selectedDetail) return;
+    const identity = rowIdentity(selectedDetail);
+    const updated = [...cards, ...tasks, ...trees, ...branches].find(row => rowIdentity(row) === identity);
+    const missing = !updated;
+    const outside = missing || !rowButtons.has(identity);
+    let notice = byId('route-notice');
+    if (!notice) {
+      notice = node('p');
+      notice.id = 'route-notice';
+      notice.setAttribute('role','status');
+      byId('detail-body').before(notice);
+    }
+    notice.hidden = !outside;
+    notice.textContent = missing ? '工單已不在目前資料中，保留最後內容。' :
+      outside ? '已移出目前篩選，仍可查看工單詳情。' : '';
+    if (missing || JSON.stringify(updated) === JSON.stringify(selectedDetail)) return;
+    const scroll = detail.scrollTop;
+    renderDetail(updated);
+    detail.scrollTop = scroll;
+    selectedDetail = updated;
+  }
+
+  const historyReasons = {
+    draft_assigned:"預指派", draft_created:"建立草稿", approved:"核准", claimed_bounty:"已認領",
+    submitted:"已交件", closed:"已結案", claimed:"已認領",
+    assigned:"已指派", accepted:"已接受", cancelled:"已取消",
+    cancelled_by_integrator:"由整合者取消", rejected:"退回", handed_off:"交接"
+  };
+
+  function drawBranchRow(row) {
+    const tr = node("tr");
+    const nameCell = node("td");
+    const title = node("button", string(row.name), "row-title");
+    title.type = "button";
+    title.addEventListener("click", () => showDetail(row, title));
+    rowButtons.set(rowIdentity(row), title);
+    nameCell.append(title);
+    const commitMeta = [string(row.commit).slice(0, 9), dateLabel(row.updatedAt)].filter(Boolean);
+    if (commitMeta.length) nameCell.append(node("span", commitMeta.join(" · "), "row-meta"));
+
+    const sourceCell = node("td", branchRepo(row));
+    sourceCell.append(badges(row));
+    const relationCell = node("td", branchRelation(row));
+    const worktrees = branchWorktrees(row);
+    const cardIds = array(row.cardIds);
+    const linkedCell = node("td", worktrees.length ? "工作樹 " + worktrees.length : "未登記工作樹");
+    if (cardIds.length) linkedCell.append(node("span", cardIds.map(cardLabel).join("、"), "sub"));
+    tr.append(nameCell, sourceCell, relationCell, linkedCell);
+    return tr;
+  }
+
+  function drawRow(row) {
+    if (row.kind === "branch") return drawBranchRow(row);
+    const tr = node("tr");
+    const summaryCell = node("td");
+    const summary = node("button", row.title || row.label || row.branch || row.id || "查看詳情", "row-title");
+    summary.type = "button";
+    summary.addEventListener("click", () => showDetail(row, summary));
+    rowButtons.set(rowIdentity(row), summary);
+    const meta = row.kind === "card"
+      ? [row.id, row.sharedProgress ? "進度 "+row.sharedProgress.done+"/"+row.sharedProgress.total : "", row.taskKey || row.ref].filter(Boolean)
+      : row.kind === "task"
+        ? [row.key || row.id, row.feature, row.group].filter(Boolean)
+        : [row.branch, string(row.commit).slice(0, 8)].filter(Boolean);
+    summaryCell.append(summary);
+    if (meta.length) summaryCell.append(node("span", meta.join(" · "), "row-meta"));
+    if(row.issue || row.difference) summaryCell.append(node("span",row.issue || row.difference,"audit-note"));
+    const statusCell = node("td");
+    statusCell.append(badges(row));
+    const ownerCell = node("td");
+    if (row.kind === "card") {
+      ownerCell.append(node("span", row.ownerLabel||row.owner||"待核對"));
+      
+      const brief=node("span",requirement(row),"sub requirement");
+      summaryCell.insertBefore(brief,summary.nextSibling);
+      if (row.owner || row.sessionId) ownerCell.append(node("span", row.sessionId ? "Session " + row.sessionId : "Session 未記錄", "sub"));
+      if (row.branch) ownerCell.append(node("span", row.branch, "sub"));
+    } else {
+      ownerCell.textContent = array(row.cardIds).map(id=>cardLabel(id)+(array(row.packageIds).includes(id)?"（工作包）":"")).join("、") || "—";
+    }
+
+    tr.append(summaryCell, statusCell, ownerCell);
+    if (state.view === "board" || state.view === "cards") {
+      tr.append(node("td", dateLabel(row.updatedAt) || "—"));
+    }
+    return tr;
+  }
+
+  function draw() {
+    syncPath();
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    const selection = sets[state.view].filter(row => isMatch(row, state.filter, words));
+    const branchView = state.view === "branches";
+    byId("dashboard-table").dataset.view = state.view;
+    branchNote.hidden = !branchView;
+    const columns = branchView ? ["分支／參照", "來源／類型", "相對本機 main", "工作樹／卡片"]
+      : state.view === "worktrees"
+      ? ["工作樹／分支", "卡片連結", "對應卡片"]
+      : state.view === "specs" ? ["工單", "狀態", "對應卡片"] : ["工單", "狀態", "認領人／Session／分支", "最近卡片事件"];
+    byId("columns").replaceChildren(...columns.map(label => {
+      const th = node("th", label);
+      th.scope = "col";
+      return th;
+    }));
+    rowButtons.clear();
+    rows.replaceChildren(...selection.map(drawRow));
+    byId("table-scroll").hidden = selection.length === 0;
+    byId("empty").hidden = selection.length > 0;
+    const filtered = Boolean(words.length || state.filter);
+    byId("empty").textContent = branchView
+      ? (filtered ? "沒有符合條件的分支。" : "這個快照沒有分支資料。")
+      : (filtered ? "沒有符合條件的項目。" : "這個檢視還沒有資料。");
+    clearEmpty.hidden = !branchView || selection.length > 0 || !filtered;
+    byId("result-count").textContent = selection.length.toLocaleString("zh-TW") + " 筆";
+    views.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === state.view)));
+    metricButtons.forEach(({button, key, view}) => button.setAttribute("aria-pressed", String(key === state.filter && view === state.view)));
+  }
+  function go(view, initialFilter) {
+    state.view = view;
+    state.filter = initialFilter || "";
+    filter.replaceChildren(...filters[view].map(([value, title]) => {
+      const option = node("option", title);
+      option.value = value;
+      return option;
+    }));
+    filter.value = state.filter;
+    draw();
+  }
+  views.addEventListener("click", event => {
+    const button = event.target.closest("button[data-view]");
+    if (button) navigate(button.dataset.view);
+  });
+  clearEmpty.addEventListener("click", () => {
+    search.value = "";
+    go(state.view);
+    search.focus();
+  });
+  filter.addEventListener("change", () => { state.filter = filter.value; draw(); });
+  search.addEventListener("input", draw);
+
+  function progressValue(value) {
+    return string(value) || array(value).map(string).filter(Boolean).join(" · ");
+  }
+
+  function renderProgress() {
+    const panel = byId("card-progress");
+    const content = byId("card-progress-content");
+    content.replaceChildren();
+    for (const card of cards) {
+      if (!object(card.progress)) continue;
+      const fields = [
+        ["實作", progressValue(card.progress.implementation)],
+        ["驗證", progressValue(card.progress.validation)],
+        ["下一步", progressValue(card.progress.next)]
+      ].filter(([, value]) => Boolean(value));
+      const url = trustedLink(card.progress.reportUrl);
+      if (!fields.length && !url) continue;
+      const article = node("article");
+      article.append(node("strong", [string(card.id), string(card.title)].filter(Boolean).join(" · ")));
+      const fieldsList = node("dl", undefined, "detail-fields");
+      for (const [label, value] of fields) detailsField(fieldsList, label, value);
+      if (url) {
+        const link = node("a", "開啟進度紀錄");
+        link.href = url;
+        link.rel = "noopener noreferrer";
+        link.target = "_blank";
+        detailsField(fieldsList, "來源", link);
+      }
+      article.append(fieldsList);
+      content.append(article);
+    }
+    panel.hidden = !content.children.length;
+  }
+
+  function rebuildRows() {
+    cards = array(data.cards).map(item => ({...item, kind:"card"}));
+    tasks = array(data.tasks).map(item => ({...item, kind:"task"}));
+    // Keep cancelled references visible without treating them as delivered work.
+    const cancelled = cards.filter(card => getState(card) === "cancelled");
+    for (const task of tasks) {
+      const prior = cancelled.filter(card => array(card.taskRefs).some(ref =>
+        [task.key, task.wp].some(key => key && key.toLowerCase() === ref.toLowerCase())));
+      if (!prior.length) continue;
+      task.cardIds = [...new Set([...array(task.cardIds), ...prior.map(card => card.id)])];
+      task.difference = [task.difference, "已取消的關聯卡 " + prior.map(card => card.id).join("、")].filter(Boolean).join(" · ");
+    }
+    trees = array(data.worktrees).map(item => ({...item, kind:"tree"}));
+    branches = array(data.branches)
+      .filter(item => object(item) && string(item.name))
+      .map(item => ({...item, refKind:string(item.kind), kind:"branch"}));
+    cardById = new Map(cards.map(card => [card.id, card]));
+    boardTasks = tasks.filter(task => getState(task) === "unlinked");
+    const overviewRows = [...cards, ...boardTasks].sort((left, right) => {
+      const leftIndex = overviewRank.indexOf(getState(left));
+      const rightIndex = overviewRank.indexOf(getState(right));
+      return (leftIndex < 0 ? 99 : leftIndex) - (rightIndex < 0 ? 99 : rightIndex);
+    });
+    Object.assign(sets, {board:overviewRows, cards, specs:tasks, worktrees:trees, branches});
+    for (const {key, value} of metricButtons) {
+      const count = key === "issue" ? cards.filter(c=>c.issue).length : key === "conflict" ? tasks.filter(t=>t.conflict).length : key === "isolated" ? tasks.filter(t=>t.isolatedOnly).length : key === "unlinked" ? boardTasks.length : cards.filter(card => getState(card) === key).length;
+      writeText(value, String(count));
+    }
+    renderNotices();
+    renderProgress();
+  }
+
+  const collectionNames = ["cards", "tasks", "worktrees", "branches"];
+  function recordKey(name, row) {
+    if (name === "cards") return string(row.id);
+    if (name === "tasks") return string(row.key) || string(row.id);
+    if (name === "branches") return JSON.stringify([row.repo, row.kind, row.name]);
+    return JSON.stringify([row.repo, row.path || row.label, row.branch]);
+  }
+
+  function mergeRows(name, previous, incoming, retain) {
+    if (!Array.isArray(incoming)) return array(previous);
+    if (!retain) return incoming;
+    if (!incoming.length) return array(previous);
+    const rows = new Map(array(previous).map(row => [recordKey(name, row), row]));
+    for (const row of incoming) rows.set(recordKey(name, row), row);
+    return [...rows.values()];
+  }
+
+  function mergeData(incoming) {
+    const live = {...data.live, ...(object(incoming.live) ? incoming.live : {})};
+    for (const key of ["governanceSyncedAt", "branchesUpdatedAt"]) {
+      if (!string(live[key]) && string(data.live?.[key])) live[key] = data.live[key];
+    }
+    const preserveQueue = ["offline", "starting"].includes(live.governanceState);
+    const preserveBranches = ["error", "partial", "starting"].includes(live.branchState);
+    const next = {...data, ...incoming, live};
+    for (const name of collectionNames) {
+      const retain = ["branches", "worktrees"].includes(name) ? preserveBranches : preserveQueue;
+      next[name] = mergeRows(name, data[name], incoming[name], retain);
+    }
+    if (!object(incoming.snapshot) || (preserveQueue && !incoming.snapshot.commit)) next.snapshot = data.snapshot;
+    if (!string(incoming.branchesGeneratedAt)) next.branchesGeneratedAt = data.branchesGeneratedAt;
+    const changed = [...collectionNames, "warnings"].some(
+      name => JSON.stringify(array(next[name])) !== JSON.stringify(array(data[name]))
+    );
+    data = next;
+    renderSnapshot();
+    renderBranchNote();
+    if (changed) {
+      const position = snapshotView();
+      rebuildRows();
+      draw();
+      byId('table-scroll').scrollTop=position.table;
+      if (comparison.hidden) window.scrollTo(0,position.y);
+      if (detail.open) updateOpenDetail();
+      else if (activeRoute?.id) restoreCard(history.state?.saved);
+    }
+  }
+
+  const governanceStates = {local:"本機模式", synced:"已同步", offline:"離線，使用快取", starting:"等待首次同步"};
+  const branchStates = {synced:"已更新", partial:"部分更新，保留先前資料", error:"讀取失敗，使用快取", starting:"等待首次讀取"};
+  let requestFailed = false;
+
+  function renderLive() {
+    if (!httpMode) return;
+    const live = data.live || {};
+    if(live.governanceState==="local")live.message="本機模式 · 未連接治理遠端，僅顯示本機規格";
+    const panel = byId("live-status");
+    panel.hidden = false;
+    panel.dataset.level = requestFailed || live.governanceState === "offline"
+      || ["partial", "error"].includes(live.branchState) ? "stale" : "normal";
+    writeText(byId("live-heading"), "本機即時看板" + (live.refreshing ? " · 更新中" : ""));
+    writeText(byId("live-governance"), [
+      "治理 " + (governanceStates[live.governanceState] || "等待首次同步"),
+      "上次成功同步 " + (dateLabel(live.governanceSyncedAt) || "尚無記錄"),
+      live.governanceCheckedAt && "最近檢查 " + dateLabel(live.governanceCheckedAt)
+    ].filter(Boolean).join(" · "));
+    writeText(byId("live-branches"), [
+      "分支 " + (branchStates[live.branchState] || "等待首次讀取"),
+      "上次成功更新 " + (dateLabel(live.branchesUpdatedAt) || "尚無記錄"),
+      live.branchesCheckedAt && "最近檢查 " + dateLabel(live.branchesCheckedAt)
+    ].filter(Boolean).join(" · "));
+    const message = byId("live-message");
+    writeText(message, requestFailed ? "無法讀取本機服務，畫面保留上次資料。" : string(live.message));
+    message.hidden = !message.textContent;
+  }
+
+  async function poll() {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch("/api/dashboard", {
+        cache:"no-store", headers:{Accept:"application/json"}, signal:controller.signal
+      });
+      if (!response.ok) throw Error("Dashboard request failed");
+      const incoming = await response.json();
+      if (!object(incoming) || (!object(incoming.snapshot) && !object(incoming.live))) {
+        throw Error("Invalid dashboard data");
+      }
+      mergeData(incoming);
+      requestFailed = false;
+    } catch {
+      requestFailed = true;
+    } finally {
+      window.clearTimeout(timeout);
+      renderLive();
+      window.setTimeout(poll, 5000);
+    }
+  }
+
+const bar=document.getElementById('board-path');
+document.body.prepend(bar);
+function bindPath(el,jump){
+ const btn=el.querySelector('button'), menu=el.querySelector('.bp-links'), trail=el.querySelector('.bp-trail');
+ const links=[...menu.children];
+ function toggle(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))}
+ btn.onclick=()=>toggle(menu.hidden);
+ document.addEventListener('click',e=>{if(!el.contains(e.target)) toggle(false)});
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopImmediatePropagation();toggle(false);btn.focus()}
+ },true);
+ el.addEventListener('focusout',e=>{if(e.relatedTarget&&!el.contains(e.relatedTarget))toggle(false)});
+ el.addEventListener('click',e=>{
+   const a=e.target.closest('a[data-bp]');
+   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   toggle(false);
+   if(jump&&jump(+a.dataset.bp,a.dataset.level)){e.preventDefault()}
+ });
+ return (page,extra=[])=>{
+   links.forEach((a,i)=>{if(i===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+   const steps=[[0,'工作看板']];
+   if(page>6)steps.push([6,'並排比較']);
+   if(page)steps.push([page,links[page].textContent]);
+   const items=steps.concat(extra.map(([label,level])=>[page,label,level]));
+   trail.replaceChildren(...items.map(([id,label,level],i)=>{
+     const a=links[id].cloneNode(false);
+     a.removeAttribute('aria-current');a.textContent=label;a.dataset.level=level||'root';
+     if(i===items.length-1)a.setAttribute('aria-current','location');
+     return a
+   }));
+   trail.scrollLeft=trail.scrollWidth;
+ };
+}
+const pages=['board','cards','specs','worktrees','branches'];
+const modalBar=bar.cloneNode(true);
+modalBar.id='detail-path';
+detail.prepend(modalBar);
+const paintBoard=bindPath(bar,jumpBoard), paintModal=bindPath(modalBar,jumpBoard);
+function syncPath(){
+ const page=pages.indexOf(state.view), crumbs=[];
+ if(state.filter)crumbs.push([filter.selectedOptions[0]?.textContent||state.filter,'filter']);
+ if(search.value)crumbs.push(['搜尋 '+search.value.slice(0,32),'search']);
+ paintBoard(page,crumbs);
+ if(selectedDetail)crumbs.push([selectedDetail.id||selectedDetail.name||selectedDetail.label||'詳情','detail']);
+ paintModal(page,crumbs)
+}
+const destinations = [...pages, 'tree', 'compare', 'compare/a', 'compare/b', 'compare/c'];
+const comparison = document.createElement('iframe');
+comparison.id = 'comparison';
+comparison.title = 'Git 樹狀圖與並排比較';
+comparison.hidden = true;
+comparison.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:var(--card)';
+document.body.append(comparison);
+const namespace = 'agentq.route.' + data.repo + '.';
+let activeRoute, applying = false;
+history.scrollRestoration = 'manual';
+
+function readRoute(){
+  const path = location.hash.replace(/^#\/?/, '');
+  const draft = /^drafts(?:\/([\w-]+))?$/.exec(path);
+  if (draft) return {view:'cards', id:draft[1], draft:true};
+  if (destinations.includes(path)) return {view:path};
+  const match = /^(board|cards|specs|worktrees|branches)\/([\w-]+)$/.exec(path);
+  return match ? {view:match[1], id:match[2]} : {view:'board'};
+}
+function address(route){
+  return '#/' + route.view + (route.id ? '/' + route.id : '');
+}
+function loadView(view){
+  try { return JSON.parse(sessionStorage.getItem(namespace+view)) || {} }
+  catch { return {} }
+}
+function snapshotView(){
+  return {term:search.value, filter:state.filter, y:window.scrollY,
+          table:byId('table-scroll').scrollTop, modal:detail.scrollTop};
+}
+function rememberBoard(){
+  if (!activeRoute || !comparison.hidden || applying) return;
+  const saved = snapshotView();
+  try { sessionStorage.setItem(namespace+state.view, JSON.stringify(saved)) } catch {}
+  if (location.hash === address(activeRoute))
+    history.replaceState({...history.state, saved}, '');
+}
+function visit(route, saved, opened=false){
+  rememberBoard();
+  const hash = address(route);
+  const method = hash === location.hash ? 'replaceState' : 'pushState';
+  history[method]({saved, opened}, '', hash);
+  applyRoute();
+}
+function navigate(view, initialFilter, term=search.value){
+  const saved = initialFilter === undefined ? undefined :
+    {filter:initialFilter, term, y:0};
+  visit({view}, saved);
+}
+function jumpBoard(i,level){
+  if (level === 'detail') return true;
+  const term=level && level!=='search' ? '' : search.value;
+  if (i>=5) visit({view:destinations[i]});
+  else navigate(pages[i],level ? (level==='root'?'':state.filter) : undefined, term);
+  return true;
+}
+function applyRoute(){
+  const route = readRoute();
+  if (!comparison.hidden) comparison.contentWindow.saveBoardMode?.();
+  if(receipt.dataset.missing){receipt.hidden=true;delete receipt.dataset.missing}
+  applying = true;
+  activeRoute = route;
+  if (location.hash !== address(route)) history.replaceState(history.state,'',address(route));
+  if (detail.open) detail.close();
+  selectedDetail = undefined;
+  detailTrigger = undefined;
+  const embedded = !pages.includes(route.view);
+  comparison.hidden = !embedded;
+  for (const element of document.body.children) {
+    if (element!==comparison && element.tagName!=='SCRIPT' && element.tagName!=='STYLE')
+      element.inert=embedded;
+  }
+  document.body.style.overflow = embedded ? 'hidden' : '';
+  if (embedded){
+    const mode = route.view==='tree' ? 'a' : route.view.split('/')[1] || 'all';
+    if (!comparison.hasAttribute('src')) comparison.src='/compare.html?embedded#'+mode;
+    else comparison.contentWindow?.setBoardMode?.(mode);
+    applying=false;
+    return;
+  }
+  const saved = route.draft ? {filter:'draft'} : history.state?.saved || loadView(route.view);
+  search.value = typeof saved.term==='string' ? saved.term : '';
+  go(route.view,filters[route.view].some(([key])=>key===saved.filter)?saved.filter:'');
+  byId('table-scroll').scrollTop=saved.table||0;
+  window.scrollTo(0,saved.y||0);
+  restoreCard(saved);
+  // Opening a modal and restoring focus can scroll before the next paint.
+  const targetY=saved.y||0;
+  window.scrollTo({top:targetY,behavior:'instant'});
+  requestAnimationFrame(()=>{
+    if(activeRoute===route) window.scrollTo({top:targetY,behavior:'instant'});
+  });
+  applying=false;
+  rememberBoard();
+}
+function restoreCard(saved){
+  if (!activeRoute.id || detail.open) return;
+  const card = cardById.get(activeRoute.id);
+  if (!card){
+    receipt.hidden=false;
+    receipt.textContent='目前找不到工單 '+activeRoute.id+'，將在同步後重試。';
+    receipt.dataset.missing='true';
+    return;
+  }
+  if(receipt.dataset.missing){receipt.hidden=true;delete receipt.dataset.missing}
+  showDetail(card,rowButtons.get(rowIdentity(card)),true);
+  updateOpenDetail();
+  detail.scrollTop=saved?.modal||0;
+}
+function followHistory(event){
+  // Two entries can share an address and differ in search, filter or scroll position.
+  if (event.type==='popstate' || address(activeRoute)!==location.hash) applyRoute();
+}
+window.addEventListener('popstate',followHistory);
+window.addEventListener('hashchange',followHistory);
+window.addEventListener('pagehide',rememberBoard);
+let saveFrame;
+function saveOnFrame(){
+  if (!saveFrame) saveFrame=requestAnimationFrame(()=>{saveFrame=0;rememberBoard()});
+}
+for (const target of [window,detail,byId('table-scroll')])
+  target.addEventListener('scroll',saveOnFrame,{passive:true});
+filter.addEventListener('change',rememberBoard);
+search.addEventListener('input',rememberBoard);
+window.openBoardPage=i=>{
+  if (!Number.isInteger(i) || !destinations[i]) return;
+  jumpBoard(i);
+};
+window.openBoardDrafts=id=>{
+  if(id===undefined || /^[\w-]+$/.test(id)) visit({view:'cards',id},{filter:'draft'});
+};
+comparison.addEventListener('load',()=>{
+  if(!comparison.hidden)comparison.contentWindow.setBoardMode?.(activeRoute.view==='tree'?'a':activeRoute.view.split('/')[1]||'all');
+});
+document.querySelectorAll('.tree-link').forEach(a=>{a.href='#/tree'});
+document.querySelectorAll('[data-bp]').forEach(a=>{a.href='#/'+destinations[+a.dataset.bp]});
+  const draftShortcut=node("button","草稿檢視");
+  draftShortcut.type="button";
+  draftShortcut.onclick=()=>{navigate("cards","draft","");byId("views").scrollIntoView()};
+  bar.insertBefore(draftShortcut,bar.querySelector("button"));
+  renderSnapshot();
+  renderBranchNote();
+  rebuildRows();
+  applyRoute();
+  renderLive();
+  if (httpMode) {poll();monitor()}
+})();
+</script>
+</body>
+</html>

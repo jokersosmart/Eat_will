@@ -1,0 +1,251 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AgentQ / Studio</title>
+<style>
+*{box-sizing:border-box}body{--bg:#10151e;--card:#171e2b;--fg:#edf3ff;--muted:#a4b2c9;--edge:#303a4b;--accent:#72ebc4;--tint:#1b3838;--hi:#b6a4ff;margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 "Segoe UI","Microsoft JhengHei",sans-serif}body.b{--bg:#f1f3f9;--card:white;--fg:#192348;--muted:#586686;--edge:#d9dfed;--accent:#5043d5;--tint:#efedff;--hi:#b24670}body.c{--bg:#f5f3eb;--card:#fffefa;--fg:#163a32;--muted:#58695f;--edge:#d8ded3;--accent:#116b55;--tint:#daf2e6;--hi:#b95429}
+main{max-width:1500px;margin:auto;padding:18px 3vw 42px}header,.row,.bar,nav,.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.bar,header{justify-content:space-between}header{padding-bottom:15px;border-bottom:1px solid var(--edge)}strong{font-size:19px;letter-spacing:-.6px}small,.muted,footer{color:var(--muted);font-size:12px}button,input,select{background:var(--card);color:inherit;border:1px solid var(--edge);border-radius:9px;font:inherit;padding:8px 12px}button,select{cursor:pointer}button:hover,button.active,button:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--tint)}button:active{transform:scale(.98)}a{color:var(--accent)}input{width:min(210px,100%)}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1px}h2{font-size:16px}h3{font-size:14px}section,aside,.box{border:1px solid var(--edge);background:var(--card);border-radius:16px;padding:17px;min-width:0}aside{overflow-wrap:anywhere}aside p{margin:10px 0}aside h2{margin:12px 0}code,.eyebrow{font:12px/1.7 Consolas,monospace;letter-spacing:.3px;color:var(--accent)}.eyebrow{letter-spacing:1.4px}.heading{margin:20px 0 16px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,29%);gap:14px}.stat{flex:1;text-align:left;min-width:80px;padding:10px 14px}.stat b{display:block;font-size:24px}.row{margin:12px 0}.card{display:block;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid var(--edge);padding:10px 6px}.card span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scroll{max-height:335px;overflow:auto}.tag{border-radius:6px;background:var(--tint);color:var(--accent);padding:3px 8px;font-size:12px}.rule{border-top:1px solid var(--edge);margin-top:15px;padding-top:12px}.note{background:var(--tint);border-radius:9px;padding:10px;font-size:13px;margin:10px 0}.files{font:12px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.canvas{overflow:auto;max-height:490px;margin-top:12px;background-image:radial-gradient(var(--edge) 1px,transparent 1px);background-size:18px 18px;border-radius:10px}.canvas svg{display:block;min-width:530px;width:100%}svg text{font:13px "Segoe UI","Microsoft JhengHei",sans-serif;fill:var(--fg)}svg g[role]{cursor:pointer}svg g[role]:hover rect,svg g:focus rect{stroke:var(--accent);stroke-width:2}svg g[role]:hover circle{stroke-width:5}.stroke{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .65s ease forwards}.rise{animation:appear .32s ease-out both}.fill{transform-origin:left;animation:grow .5s ease-out both}@keyframes trace{to{stroke-dashoffset:0}}@keyframes appear{from{opacity:0;transform:translateY(6px)}}@keyframes grow{from{transform:scaleX(0)}}.block{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin:15px 0}.donut{width:156px;height:156px;border-radius:50%;display:grid;place-items:center;margin:auto;animation:appear .45s ease}.donut div{border-radius:50%;background:var(--card);width:116px;height:116px;display:grid;place-content:center;text-align:center}.donut b{font-size:31px}.stack{display:flex;flex-direction:column;gap:6px}.track{height:7px;background:var(--edge);border-radius:6px;overflow:hidden}.track i{display:block;height:100%}footer{margin-top:18px}.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.frame{overflow:hidden;height:360px;border:1px solid var(--edge);border-radius:8px;margin:14px 0}iframe{border:0;width:1000px;height:900px;transform-origin:0 0;pointer-events:none}.compare h2{font-size:20px}body.mini main{padding:14px}body.mini header,body.mini footer,body.mini .tools{display:none}body.mini .grid{grid-template-columns:minmax(0,1fr) 270px}body.mini .heading{margin-top:0}
+@media(max-width:870px){.grid,.compare{grid-template-columns:1fr}.stat{padding:8px;min-width:74px}nav{gap:5px}button{padding:7px 9px}.block{grid-template-columns:1fr}header{gap:12px}.frame{height:300px}.heading{gap:10px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}.stroke{stroke-dashoffset:0}}
+</style><style>
+:root,body:not(.mini){
+color-scheme:dark;--bg:#10151e;--card:#171e2b;--fg:#edf3ff;--muted:#a4b2c9;--edge:#303a4b;--accent:#72ebc4;--tint:#1b393b;--hi:#ffbd85;
+--ink:var(--fg);--surface:var(--bg);--line:var(--edge);--paper:var(--card);--accent-strong:var(--accent);--amber:var(--hi);--amber-bg:#412f25;--shadow:0 10px 32px #0002
+}
+html[data-skin="light"],html[data-skin="light"] body:not(.mini){
+color-scheme:light;--bg:#f1f3f9;--card:#fff;--fg:#192348;--muted:#586686;--edge:#d9dfed;--accent:#5043d5;--tint:#efedff;--hi:#b24670;--amber-bg:#ffedf4}
+body:not(.mini){background:var(--bg);color:var(--fg);font-family:"Segoe UI","Microsoft JhengHei",sans-serif}
+body .board-path{background:var(--card);color:var(--fg);border-bottom:1px solid var(--edge);box-shadow:0 4px 18px #0001}
+body .board-path .bp-links,body .board-path button,body .board-path a{background:var(--card);color:var(--fg)}
+body .board-path button,body .board-path [aria-current],body .board-path button:hover,body .board-path a:hover{background:var(--tint);color:var(--accent)}
+body .board-path button{border:1px solid var(--edge);font-size:13px}
+body .board-path .bp-links{border:1px solid var(--edge)}
+@media(max-width:580px){body .board-path{padding:5px;gap:3px}body .board-path button{font-size:12px;padding-inline:5px}body .board-path>a{font-size:12px;padding-inline:2px}}
+</style>
+<script>
+(()=>{
+ const root=document.documentElement;
+ let theme='dark';
+ try{theme=localStorage.getItem('agentq.theme')==='light'?'light':'dark'}catch{}
+ function apply(){
+   root.dataset.skin=theme;
+   document.querySelectorAll('[data-theme-button]').forEach(b=>{b.textContent=theme==='light'?'☾ 深色':'☀ 亮色';b.title=theme==='light'?'並排比較風格':'關聯探索風格'});
+ }
+ apply();
+ document.addEventListener('DOMContentLoaded',()=>{
+   document.querySelectorAll('.board-path').forEach(path=>{
+     const btn=document.createElement('button');btn.type='button';btn.dataset.themeButton='';
+     path.insertBefore(btn,path.querySelector('[aria-expanded]'));
+     btn.onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('agentq.theme',theme)}catch{}apply()};
+   });apply();
+ });
+ window.addEventListener('storage',e=>{if(e.key==='agentq.theme'){theme=e.newValue==='light'?'light':'dark';apply()}});
+})();
+</script><main><header><strong>◈ &nbsp;AgentQ <small> / UI LAB</small></strong><nav id="nav"></nav><small id="time"></small></header><div id="root"></div><footer id="foot"></footer></main><style>
+html{scroll-padding-top:58px}
+.board-path{display:flex;align-items:center;position:sticky;top:0;z-index:999;gap:6px;padding:6px clamp(8px,2vw,28px);background:#101e30;color:#eff6ff;font:600 14px/1.45 "Segoe UI","Microsoft JhengHei",sans-serif;box-shadow:0 2px 9px #0b172929;min-height:44px;box-sizing:border-box}
+.board-path a,.board-path button{display:block;box-sizing:border-box;color:#cdf1ff;text-decoration:none;background:transparent;font:inherit;padding:6px;border:0;border-radius:6px;cursor:pointer;margin:0;white-space:nowrap;min-width:0;width:auto}
+.board-path button{background:#244560;flex:none;padding-inline:10px}
+.board-path a:hover,.board-path button:hover,.board-path a:focus-visible,.board-path button:focus-visible{background:#35617b;color:white;outline:2px solid #86e8d1}
+.board-path [aria-current]{color:#85f5cf}
+.board-path .bp-trail{display:flex;flex:1;align-items:center;overflow:auto;min-width:0;scrollbar-width:thin}
+.board-path .bp-trail a{flex:none}
+.board-path .bp-trail a+a:before{content:"›";margin-right:10px;color:#99adc2}
+.board-path .bp-links{position:absolute;top:100%;right:5px;width:min(340px,96%);display:grid;grid-template-columns:1fr 1fr;background:#152b41;padding:8px;box-shadow:0 12px 28px #0004;max-height:60vh;overflow:auto;border-radius:0 0 10px 10px;box-sizing:border-box}
+.board-path .bp-links[hidden]{display:none}
+.board-path .bp-links a{padding:10px}
+#detail .detail-header{top:45px}
+@media(max-width:520px){.board-path{font-size:13px}.board-path button{padding-inline:7px}}
+</style>
+<nav id="board-path" class="board-path" aria-label="工作看板麵包屑">
+<div class="bp-trail"></div><button type="button" aria-expanded="false">切換頁面 ▾</button>
+<div class="bp-links" hidden>
+<a data-bp="0" href="/#board">總覽</a>
+<a data-bp="1" href="/#cards">AgentQ 卡片</a>
+<a data-bp="2" href="/#specs">規格工單</a>
+<a data-bp="3" href="/#worktrees">工作樹</a>
+<a data-bp="4" href="/#branches">分支狀態</a>
+<a data-bp="5" href="/git-tree.html#a">Git 樹狀圖</a>
+<a data-bp="6" href="/compare.html?nav=2">並排比較</a>
+<a data-bp="7" href="/compare.html?nav=2#a">分支軌跡</a>
+<a data-bp="8" href="/compare.html?nav=2#b">關聯探索</a>
+<a data-bp="9" href="/compare.html?nav=2#c">審查工作台</a>
+</div></nav><script>
+const data=__AGENTQ_DASHBOARD_DATA__,cards=data.cards,$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),names={draft:'草稿',open:'待承接',in_progress:'進行中',in_review:'驗收中',done:'已完成',cancelled:'已取消'},colors=['#9798bd','#409fd5','#eb9946','#a277de','#2cb28d','#a6a5a2'],modes={a:['分支軌跡','learnGitBranching','沿著提交線追蹤分岔與合併，點分支查看修改範圍。'],b:['關聯探索','Understand-Anything','從認領人找到工單與規格，點節點聚焦相關路徑。'],c:['審查工作台','api-dashboard-generator','從狀態分布與活動量篩選，對照差異與申報範圍。']};
+let mode,filter='',query='',pick=cards.find(c=>c.status==='in_review')||cards[0],zoom=1,sha='',day='',mini=location.search.includes('mini'),timer;
+const btn=(title,act,on=false)=>'<button class="'+(on?'active':'')+'" data-act="'+esc(act)+'">'+esc(title)+'</button>',short=(s,n)=>s.length>n?s.slice(0,n)+'…':s,fmt=s=>s?new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'未記錄',date=s=>new Date(Date.parse(s)+28800000).toISOString().slice(0,10);
+function claimLabel(c){return c.ownerLabel||c.owner||({draft:'草稿未指派',open:'待承接',cancelled:'已取消 · 無現任認領人'}[c.status]||'認領資料缺漏 · 待核對')}
+function filtered(){return cards.filter(c=>(!filter||c.status===filter)&&(!day||c.events.some(e=>e.at&&date(e.at)===day))&&[c.id,c.title,claimLabel(c),c.ref,c.branch].join(' ').toLowerCase().includes(query.toLowerCase()))}
+const bar=document.getElementById('board-path');
+document.body.prepend(bar);
+function bindPath(el,jump){
+ const btn=el.querySelector('button'), menu=el.querySelector('.bp-links'), trail=el.querySelector('.bp-trail');
+ const links=[...menu.children];
+ function toggle(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open))}
+ btn.onclick=()=>toggle(menu.hidden);
+ document.addEventListener('click',e=>{if(!el.contains(e.target)) toggle(false)});
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!menu.hidden){e.preventDefault();e.stopImmediatePropagation();toggle(false);btn.focus()}
+ },true);
+ el.addEventListener('focusout',e=>{if(e.relatedTarget&&!el.contains(e.relatedTarget))toggle(false)});
+ el.addEventListener('click',e=>{
+   const a=e.target.closest('a[data-bp]');
+   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   toggle(false);
+   if(jump&&jump(+a.dataset.bp,a.dataset.level)){e.preventDefault()}
+ });
+ return (page,extra=[])=>{
+   links.forEach((a,i)=>{if(i===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+   const steps=[[0,'工作看板']];
+   if(page>6)steps.push([6,'並排比較']);
+   if(page)steps.push([page,links[page].textContent]);
+   const items=steps.concat(extra.map(([label,level])=>[page,label,level]));
+   trail.replaceChildren(...items.map(([id,label,level],i)=>{
+     const a=links[id].cloneNode(false);
+     a.removeAttribute('aria-current');a.textContent=label;a.dataset.level=level||'root';
+     if(i===items.length-1)a.setAttribute('aria-current','location');
+     return a
+   }));
+   trail.scrollLeft=trail.scrollWidth;
+ };
+}
+
+const embedded=location.search.includes('embedded') && window.parent!==window;
+function modeKey(key){return 'agentq.comparison.'+key}
+window.saveBoardMode=()=>{
+ if(!embedded || !mode || mode==='all')return;
+ const value={filter,query,zoom,group,day,sha,id:pick?.id,y:scrollY,top:document.querySelector('.scroll')?.scrollTop,
+              graph:document.querySelector('.canvas')?.scrollTop};
+ try{sessionStorage.setItem(modeKey(mode),JSON.stringify(value))}catch{}
+};
+window.addEventListener('pagehide',window.saveBoardMode);
+window.setBoardMode=next=>{
+ if (!embedded) return;
+ let saved={};
+ try{saved=JSON.parse(sessionStorage.getItem(modeKey(next)))||{}}catch{}
+ reset();
+ filter=saved.filter||'';
+ query=saved.query||'';
+ group=saved.group||'';
+ day=saved.day||'';
+ sha=saved.sha||'';
+ zoom=Number.isFinite(saved.zoom)?saved.zoom:1;
+ pick=cards.find(c=>c.id===saved.id)||pick;
+ history.replaceState(null,'','#'+next);
+ render();
+ scrollTo(0,saved.y||0);
+ const list=document.querySelector('.scroll'), graph=document.querySelector('.canvas');
+ if(list) list.scrollTop=saved.top||0;
+ if(graph) graph.scrollTop=saved.graph||0;
+};
+let showPath;
+const shortcut=document.createElement('a');
+shortcut.href='/#drafts';
+shortcut.textContent='草稿檢視 ↗';
+shortcut.style.flex='none';
+if(embedded)shortcut.addEventListener('click',e=>{
+ e.preventDefault();e.stopImmediatePropagation();parent.openBoardDrafts()
+},true);
+bar.insertBefore(shortcut,bar.querySelector('button'));
+if(mini)bar.remove();
+else {
+ if(location.protocol==='file:')bar.querySelectorAll('[data-bp]').forEach(a=>{if(+a.dataset.bp>=6)a.href='index.html'+a.hash});
+ showPath=bindPath(bar,(i,level)=>{
+  if(embedded){parent.openBoardPage(i);return true}
+  if(i<6)return false;
+  if(level==='root'&&i===6&&mode==='all')return true;
+  if(level==='root'&&i>6){reset();render();window.scrollTo(0,0);return true}
+  return false
+ })
+}
+function render(){
+mode=modes[location.hash.slice(1)]?location.hash.slice(1):'all';if(showPath)showPath(({a:7,b:8,c:9})[mode]||6);document.body.className=mode+(mini?' mini':'');
+$('nav').innerHTML=btn('並排比較','go:all',mode==='all')+Object.entries(modes).map(([k,v])=>btn(k.toUpperCase()+'  '+v[0],'go:'+k,mode===k)).join('');
+$('time').textContent='唯讀快照 · '+fmt(data.time)+' 台北';
+$('foot').innerHTML='來源 '+data.sha+' · '+cards.length+' 張卡 · 原型不寫入 Git 或派工　'+Object.values(modes).map(v=>'<a target="_blank" rel="noopener" href="https://github.com/search?type=repositories&q='+v[1]+'">'+v[1]+'</a>').join('　');
+if(mode==='all'){
+$('root').innerHTML='<div class="heading"><h1>選一種工作方式</h1><p class="muted">三版共用同一份 AgentQ 快照。開啟後可直接切換，保留選卡與搜尋。</p></div><div class="compare">'+Object.entries(modes).map(([k,v])=>'<section><div class="eyebrow">'+k.toUpperCase()+' / '+v[1]+'</div><h2>'+v[0]+'</h2><div class="frame"><iframe title="'+v[0]+'" src="/compare.html?mini#'+k+'"></iframe></div><p>'+v[2]+'</p><div class="row">'+btn('開啟 '+k.toUpperCase()+' →','go:'+k)+'</div></section>').join('')+'</div>';fit();return}
+$('root').innerHTML='<div class="bar heading"><div><div class="eyebrow">'+mode.toUpperCase()+' / '+modes[mode][1]+'</div><h1>'+modes[mode][0]+'</h1></div><div class="tools"><input id="search" aria-label="搜尋" placeholder="搜尋卡號、Agent、規格" value="'+esc(query)+'">'+btn('清除篩選','reset')+'</div></div><div id="stats" class="row"></div><div class="grid"><section id="plot"></section><aside id="detail"></aside></div>';
+$('search').oninput=e=>{query=e.target.value;update()};update()}
+function fit(){document.querySelectorAll('iframe').forEach(f=>{let w=f.parentElement.clientWidth/1000;f.style.transform='scale('+w+')';f.parentElement.style.height=Math.round(w*815)+'px'})}
+window.onresize=fit;window.onhashchange=render;
+function update(){
+const list=choose();if(!list.includes(pick)){pick=list[0];sha=''}
+$('stats').innerHTML=Object.entries(names).map(([k,n],i)=>'<button class="stat '+(k===filter?'active':'')+'" data-act="filter:'+k+'"><small style="color:'+colors[i]+'">● </small>'+n+'<b>'+cards.filter(c=>c.status===k).length+'</b></button>').join('');
+$('plot').innerHTML=(!list.length?'<p>沒有符合的工單。'+btn('查看全部','reset')+'</p>':mode==='a'?graph():mode==='b'?mapView(list):insight())+
+'<div class="bar rule"><h2>工單清單 · '+list.length+'</h2><small>'+esc(day||names[filter]||'所有狀態')+'</small></div><div class="scroll">'+list.map(c=>'<button class="card '+(pick===c?'active':'')+'" data-act="card:'+esc(c.id)+'"><div class="bar"><code>'+esc(c.id)+'</code><small>'+esc([...new Set([names[c.status],...claimLabel(c).split(' · ')])].join(' · '))+'</small></div><span>'+esc(c.title)+'</span></button>').join('')+'</div>';detail()
+}
+function detail(){let c=pick,n=data.nodes.find(x=>x[0]===sha);
+$('detail').innerHTML=(n?'<code>COMMIT / '+sha+'</code><p>'+esc(n[2])+'</p><small>父提交 '+esc(n[1])+'</small><div class="rule"></div>':'')+(n&&data.tips[c?.branch]!==sha?'<p>此節點沒有直接指向它的工單分支。</p>':!c?'<small>選擇一張工單檢視</small>':'<div class="bar"><code>'+esc(c.id)+'</code><span class="tag">'+names[c.status]+'</span></div><h2>'+esc(c.title)+'</h2><h3>任務需求</h3><p>'+esc(c.summary||'尚未填寫任務需求')+'</p><p>'+esc(claimLabel(c))+'<br><small>'+fmt(c.updatedAt)+'</small></p><div class="files">'+esc(c.branch||'未登記分支')+'</div><div class="note">'+esc(c.ref||'未填引用')+(c.issue?'<br>'+esc(c.issue):'')+'</div><h3>驗收條件</h3><p class="files">'+esc(c.accept||'尚未填寫驗收條件')+'</p><h3>對應任務</h3>'+((c.tasks||[]).length?c.tasks.map(t=>'<p>'+esc((t.checked?'已勾選 · ':'未勾選 · ')+t.id+' · '+(t.title||''))+'</p>').join(''):'<small>沒有對應的任務</small>')+'<h3>依賴卡片</h3>'+((c.dependsOn||[]).length?c.dependsOn.map(d=>'<p>'+esc(d.id+' · '+(d.title||'看板上找不到這張卡'))+'</p>').join(''):'<small>沒有依賴</small>')+'<h3>與 main 共同祖先相比</h3>'+(!c.diff?'<small>未知：本機沒有這條分支，或讀不到 Git</small>':c.diff.length?c.diff.map(line=>{let [a,b,f]=line.split('\t');return '<p class="files"><code>+'+a+'</code>　<span style="color:var(--hi)">−'+b+'</span><br>'+esc(f)+'</p>'}).join(''):'<small>這條分支沒有改動任何檔案</small>')+'<h3 class="rule">申報修改範圍</h3><p class="files">'+esc((c.touches||[]).join('\n')||'未提供')+'</p><h3 class="rule">最近動作</h3>'+c.events.slice(-4).reverse().map(e=>'<div class="bar"><small>'+fmt(e.at)+'</small>'+esc(names[e.to]||e.reason)+'</div>').join('')+'<div class="row">'+btn('上一張','prev')+btn('下一張','next')+'</div>');
+if(c?.status==='draft' && (!n || data.tips[c?.branch]===sha) && /^[A-Za-z0-9_-]+$/.test(c.id)){
+ const review=document.createElement('a');review.href='/#drafts/'+c.id;
+ review.textContent='到主看板檢視 '+c.id+' ↗';review.style.color='var(--accent)';
+ if(embedded)review.onclick=e=>{e.preventDefault();parent.openBoardDrafts(c.id)};
+ $('detail').prepend(review)
+}}
+function graph(){
+let lanes=[],xs=[],edges=[],dots=[],all=data.nodes,heads=data.tips;
+all.forEach(([id,ps,title],i)=>{let lane=lanes.indexOf(id);if(lane<0){lane=lanes.indexOf(null);if(lane<0)lane=lanes.length}
+xs[i]=35+lane*35;lanes[lane]=null;
+ps.split(' ').filter(Boolean).forEach((p,j)=>{if(!lanes.includes(p)){let k=j===0?lane:lanes.indexOf(null);if(k<0)k=lanes.length;lanes[k]=p}})})
+all.forEach(([id,ps,title],i)=>{let x=xs[i],y=i*53+30,tip=Object.keys(heads).filter(b=>heads[b]===id),on=sha?sha===id:pick&&tip.includes(pick.branch),color=['#73e5c3','#bc9afa','#f5b966','#91bdff'][((x-35)/35)%4];
+ps.split(' ').forEach(p=>{let j=all.findIndex(a=>a[0]===p);if(j<0)return;let by=j*53+30;edges.push('<path pathLength="1" class="stroke" d="M'+x+' '+y+' C'+x+' '+(y+37)+' '+xs[j]+' '+(by-37)+' '+xs[j]+' '+by+'" fill="none" stroke="'+color+'" stroke-width="3"/>')})
+dots.push('<g tabindex="0" role="button" data-act="sha:'+id+'"><title>'+esc(title+' '+tip.join(' '))+'</title><rect x="129" y="'+(y-22)+'" width="550" height="45" rx="9" stroke="'+(on?color:'var(--edge)')+'" fill="'+(on?'var(--tint)':'var(--card)')+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(on?10:7)+'" stroke="'+color+'" stroke-width="3" fill="'+(on?color:'var(--card)')+'"/><text x="143" y="'+(y-4)+'" style="fill:'+color+'">'+id+'　'+esc(tip.map(b=>b==='main'?'main':b.slice(6,14)).join(' · '))+(ps.includes(' ')?'　↳ Merge':'')+'</text><text x="143" y="'+(y+14)+'">'+esc(short(title,57))+'</text></g>')})
+return '<div class="bar"><h2>Git Graph</h2><div>'+btn('−','out')+' '+btn(Math.round(zoom*100)+'%','fit')+' '+btn('+','in')+'</div></div><small>main 與本機卡片分支 · 最近 '+all.length+' 次提交 · 點選節點查看父提交</small><div class="canvas"><svg style="width:'+zoom*100+'%" viewBox="0 0 690 '+(all.length*53+10)+'">'+edges.join('')+dots.join('')+'</svg></div>'}
+function mapView(list){
+let owner=c=>claimLabel(c),spec=c=>c.ref?.split('/')[1]?.slice(0,3).match(/^\d+$/)?.[0]||'其他文件',owners=[...new Set(list.map(owner))],specs=[...new Set(list.map(spec))],h=Math.max(330,list.length*43+55,owners.length*52+60),y=(i,n)=>44+(h-54)*(i+.5)/n;
+let paths='',nodes='';
+function node(x,z,w,label,action,on){return '<g tabindex="0" role="button" data-act="'+esc(action)+'"><rect x="'+x+'" y="'+(z-16)+'" width="'+w+'" height="32" rx="10" fill="'+(on?'var(--tint)':'var(--card)')+'" stroke="'+(on?'var(--accent)':'var(--edge)')+'"/><text text-anchor="middle" x="'+(x+w/2)+'" y="'+(z+5)+'">'+esc(label)+'</text></g>'}
+list.forEach((c,i)=>{let z=y(i,list.length),a=y(owners.indexOf(owner(c)),owners.length),b=y(specs.indexOf(spec(c)),specs.length),on=c===pick;paths+='<path class="stroke" pathLength="1" d="M173 '+a+' C226 '+a+' 216 '+z+' 273 '+z+' H410 C468 '+z+' 469 '+b+' 526 '+b+'" fill="none" stroke="'+(on?'var(--accent)':'#bfc9e8')+'" stroke-width="'+(on?4:1.6)+'"/>';nodes+=node(273,z,137,c.id,'card:'+c.id,on)})
+owners.forEach((s,i)=>nodes+=node(3,y(i,owners.length),170,s,'owner:'+s,s===owner(pick)))
+specs.forEach((s,i)=>nodes+=node(526,y(i,specs.length),115,s,'spec:'+s,s===spec(pick)))
+return '<div class="bar"><h2>認領人 → 工單 → 規格</h2>'+btn('顯示全部','reset')+'</div><small>選擇左右節點篩選，點中間卡號追蹤路徑。</small><div class="canvas"><svg viewBox="0 0 648 '+h+'"><text x="58" y="26">認領人</text><text x="326" y="26">卡片</text><text x="563" y="26">來源</text>'+paths+nodes+'</svg></div>'}
+function insight(){
+let angle=0,segments=[],counts=Object.keys(names).map((k,i)=>{let n=cards.filter(c=>c.status===k).length,from=angle;angle+=n*360/cards.length;segments.push(colors[i]+' '+from+'deg '+angle+'deg');return '<button data-act="filter:'+k+'" class="card"><div class="bar">'+names[k]+'<b>'+n+'</b></div><div class="track"><i class="fill" style="width:'+n*100/cards.length+'%;background:'+colors[i]+'"></i></div></button>'})
+let freq={};cards.flatMap(c=>c.events).forEach(e=>{if(e.at){let k=date(e.at);freq[k]=(freq[k]||0)+1}})
+return '<h2>工單狀態分布</h2><div class="block"><div class="donut" style="background:conic-gradient('+segments.join(',')+')"><div><b>'+filtered().length+' / '+cards.length+'</b><small>篩選結果 / 全部</small></div></div><div>'+counts.join('')+'</div></div><div class="bar rule"><h2>卡片活動</h2><small>依台北日期，點選查看當日有動作的卡片</small></div><div style="display:flex;gap:6px;align-items:end;margin-top:10px;overflow:auto">'+Object.keys(freq).sort().slice(-10).map(k=>'<button style="flex:1;padding:4px" data-act="day:'+k+'" class="'+(day===k?'active':'')+'">'+freq[k]+'<div style="background:var(--accent);height:'+Math.round(82*freq[k]/Math.max(...Object.values(freq)))+'px;border-radius:5px;margin:4px 6px" class="rise"></div><small>'+k.slice(5)+'</small></button>').join('')+'</div>'}
+let group='';
+const base=filtered;const choose=()=>{let l=base();return l.filter(c=>!group||(group==='其他文件'?!c.ref?.match(/^specs\/\d/):claimLabel(c)===group||c.ref?.startsWith('specs/'+group+'-')))};
+function reset(){filter=query=group=day=sha='';zoom=1}
+document.addEventListener('click',e=>{const target=e.target.closest('[data-act]');if(!target)return;let [cmd,arg]=target.dataset.act.split(':');let canvas=document.querySelector('.canvas'),top=canvas?.scrollTop||0,sc=document.querySelector('.scroll')?.scrollTop||0;
+if(cmd==='go' && embedded){parent.openBoardPage(({a:7,b:8,c:9})[arg]||6);return}
+if(cmd==='go'){group=day=sha='';if(arg==='all'){location.href='index.html';return}location.hash=arg;return}
+if(cmd==='filter'){filter=filter===arg?'':arg;group=day=''}
+if(cmd==='reset')reset();
+if(cmd==='owner'||cmd==='spec'){group=group===arg?'':arg}
+if(cmd==='card'){pick=cards.find(c=>c.id===arg);sha=''}
+if(cmd==='sha'){sha=arg;let card=cards.find(c=>data.tips[c.branch]===arg);if(card){reset();pick=card;sha=arg}}
+else if(cmd==='next'||cmd==='prev'){let l=choose();pick=l[(l.indexOf(pick)+(cmd==='next'?1:-1)+l.length)%l.length];sha=''}
+if(cmd==='day')day=day===arg?'':arg;
+if(cmd==='in'||cmd==='out'||cmd==='fit')zoom=cmd==='fit'?1:Math.min(2,Math.max(.8,zoom+(cmd==='in'?.2:-.2)));
+$('search').value=query;update();
+let now=document.querySelector('.canvas');if(now)now.scrollTop=top;
+if(cmd==='card')document.querySelector('.scroll').scrollTop=sc;
+if(cmd==='card'&&mode==='a'&&now){let i=data.nodes.findIndex(n=>n[0]===data.tips[pick.branch]);if(i>=0)now.scrollTop=Math.max(0,(i*53-85)*now.firstChild.getBoundingClientRect().width/690)}
+if(innerWidth<870&&(cmd==='card'||cmd==='sha'))$('detail').scrollIntoView({block:'start'})
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='g')e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(e.key==='Escape'&&mode!=='all'){reset();render()}});render()
+
+let lastQueue="",queueAsked=0,queueSettled=0;
+async function refreshQueue(){
+ // A slow answer to an older question must not replace what a newer one already showed.
+ const turn=++queueAsked;
+ try{
+  const resp=await fetch("queue.json",{cache:"no-store"});if(!resp.ok)throw Error();
+  const incoming=await resp.json();
+  if(!incoming.cards.every(c=>/^[a-zA-Z0-9_-]+$/.test(c.id)&&Object.hasOwn(names,c.status)))throw Error();
+  if(turn<queueSettled)return;
+  queueSettled=turn;
+  const content=JSON.stringify(incoming);
+  if(lastQueue!==content){
+   const old=new Map(cards.map(c=>[c.id,c]));
+   const selected=pick?.id;
+   cards.splice(0,cards.length,...incoming.cards.map(c=>({...old.get(c.id),...c})));
+   pick=cards.find(c=>c.id===selected)||cards[0];
+   data.sha=incoming.sha;lastQueue=content;data.time=incoming.time;render();
+  }
+  $('time').textContent='工單版本 '+incoming.sha+' · Git 圖為快照';
+ }catch{
+  if(turn<queueSettled)return;
+  queueSettled=turn;
+  $('time').textContent='無法同步 · 保留快照'
+ }
+}
+if(location.protocol!=='file:'){refreshQueue();setInterval(refreshQueue,12000)}
+</script></html>
